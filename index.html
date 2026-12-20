@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e8492c">
+<meta name="theme-color" content="#1f6fe5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -15,14 +15,15 @@
 <title>โปรแกรมดูแลร่างกาย</title>
 <meta name="claude:search" content="แอปโปรแกรมดูแลร่างกาย ยืดเหยียด วอร์มอัพก่อนวิ่ง คูลดาวน์หลังวิ่ง เวทเทรนนิ่ง นักปั่นจักรยาน กีฬาทีม ยืดเหยียดสำหรับคนทำงานออฟฟิศ คนยืนนาน คนขับรถ ผู้สูงอายุ และเด็ก พร้อมตัวจับเวลาทีละท่า รูปร่างกายแสดงส่วนที่ยืด คำแนะนำโภชนาการ เครื่องคำนวณน้ำและโปรตีน เพลงประกอบ ตารางติ๊กรายสัปดาห์ เครื่องคำนวณ BMI BMR TDEE โซนชีพจร บันทึกแคลอรี่อาหารแยกมื้อเช้า กลางวัน เย็น ว่าง กับการออกกำลังกาย วิเคราะห์การนอนหลับ และแก้อาการปวดเบื้องต้นตามส่วนของร่างกาย แอปมือถือมีเมนูด้านล่าง 5 หน้า A mobile-style app with a stretching and warm-up routine player with timers, nutrition tips and a weekly tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111315);--ink:light-dark(#1b1d22,#eef0f2);--muted:light-dark(#5b5e66,#a6aab0);--line:light-dark(#e8e3df,#2c3034);--coral:light-dark(#e8492c,#ff6a4d);--teal:light-dark(#0f4c5c,#0c3540);--soft:light-dark(#fff2ed,#2a1915);--card:light-dark(#faf7f5,#1a1d20)}
+:root{color-scheme:light dark;--bg:light-dark(#eef4fd,#0d1422);--ink:light-dark(#15233c,#e8eef8);--muted:light-dark(#5b6a82,#9aa9c0);--line:light-dark(#e1e9f5,#243049);--coral:light-dark(#ff5a36,#ff7350);--teal:light-dark(#1765dc,#123a7e);--blue:#1f6fe5;--green:#22b45a;--soft:light-dark(#f5f9ff,#121b2b);--card:light-dark(#ffffff,#172033);--shadow:0 6px 22px light-dark(rgba(31,90,180,.09),rgba(0,0,0,.35))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Kanit,Anuphan,sans-serif;line-height:1.1;margin:0}
+h1,h2,h3{font-family:Kanit,Anuphan,sans-serif;line-height:1.15;margin:0;font-weight:600}
+img{max-width:100%}
 .band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
@@ -30,41 +31,80 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+.tile,.fc{background:var(--card)!important;border:0!important;border-radius:20px!important;box-shadow:var(--shadow)}
+.btn{border-radius:999px!important;background:linear-gradient(90deg,#ff5a36,#ff7d3b)!important;box-shadow:0 6px 16px rgba(255,90,54,.28);font-family:Kanit,sans-serif;font-weight:500!important;font-size:17px}
+.ghost{border-radius:12px!important}
+.chips button{background:var(--card)}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.vimg{float:right;height:clamp(96px,15vw,170px);width:auto;margin:-14px 0 6px 12px;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(20,60,130,.15))}
+#tools,#food{background:var(--bg)}
+#tools{border-top:0}
+#pain{background:var(--bg)}
+#safe{background:var(--soft)!important}
+#care{background:linear-gradient(140deg,#1d6be3,#0b47b3)!important}
+#player{background:linear-gradient(140deg,#2a7cf0,#0c49b8)!important;box-shadow:0 14px 30px rgba(18,80,190,.28)}
+#routines button{background:var(--card)!important;border:2px solid transparent!important;box-shadow:var(--shadow)}
+#routines button[aria-pressed=true]{border-color:var(--blue)!important;background:light-dark(#eef5ff,#1b2a48)!important}
+</style>
 </head>
 <body>
 <style>
-#bar{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));min-height:52px}
+#bar{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));min-height:52px}
 #bar>div{min-width:0}
-#bar b{display:block;font:700 18px/1.2 Kanit,sans-serif;color:var(--coral);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar b{display:block;font:600 18px/1.2 Kanit,sans-serif;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vtitle{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mini{flex:none}
 #mini{border:0;border-radius:999px;background:var(--teal);color:#fff;font-size:14px;font-weight:600;padding:6px 12px;min-height:36px;max-width:48vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mini[hidden]{display:none}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:6px 2px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;text-align:center;line-height:1.2;-webkit-tap-highlight-color:transparent}
-#nav a[aria-current=page]{color:var(--coral)}
-#nav a[aria-current=page] svg{background:var(--soft);border-radius:999px}
-#nav svg{width:40px;height:28px;padding:2px 8px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);box-shadow:0 -4px 18px rgba(20,60,130,.10);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#nav .brand,#nav .deco{display:none}
+#nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:6px 1px;color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;text-align:center;line-height:1.15;-webkit-tap-highlight-color:transparent}
+#nav a img{width:30px;height:30px;object-fit:contain;filter:saturate(.55) opacity(.8);transition:transform .2s}
+#nav a[aria-current=page]{color:var(--blue)}
+#nav a[aria-current=page] img{filter:none;transform:scale(1.12)}
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+#bar .bl{display:flex;align-items:center;gap:10px;min-width:0}
+#bar .bl img{width:34px;height:34px}
+#who{display:none}
 @media(min-width:900px){
- #bar{position:static}
- #nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(5,minmax(0,190px));justify-content:center}
- #nav a{flex-direction:row;font-size:15px;gap:6px;min-height:54px}
- body{padding-bottom:0}}
+ body{padding-bottom:0;padding-left:236px}
+ #nav{top:0;bottom:0;right:auto;width:236px;display:flex;flex-direction:column;gap:4px;padding:22px 14px;background:linear-gradient(170deg,#2b7ff2,#0c4cc0 70%,#0a43ad);box-shadow:none;overflow:hidden}
+ #nav .brand{display:flex;gap:10px;align-items:center;color:#fff;margin:0 4px 18px}
+ #nav .brand img{width:54px;height:54px}
+ #nav .brand b{font:600 20px/1.15 Kanit,sans-serif;display:block}
+ #nav .brand small{font-size:12px;opacity:.85}
+ #nav a{flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;padding:6px 12px;border-radius:14px;color:#fff;font-size:17px;font-family:Kanit,sans-serif;font-weight:500;text-align:start}
+ #nav a img{width:34px;height:34px;filter:none}
+ #nav a:hover{background:rgba(255,255,255,.12)}
+ #nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+ #nav a[aria-current=page] img{transform:none}
+ #nav .deco{display:flex;align-items:flex-end;gap:6px;margin-top:auto;opacity:.95}
+ #nav .deco img:first-child{width:120px}
+ #nav .deco img:last-child{width:52px}
+ #bar{position:sticky;background:light-dark(rgba(238,244,253,.85),rgba(13,20,34,.85));backdrop-filter:blur(10px);border-bottom:0}
+ #bar .bl img{display:none}
+ #who{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:5px 14px 5px 6px;box-shadow:var(--shadow);font-size:14px;line-height:1.2}
+ #who img{width:34px;height:34px;border-radius:50%;background:#e8f1ff}
+ #who small{display:block;color:var(--muted);font-size:12px}}
 </style>
-<div id="bar"><div><b>โปรแกรมดูแลร่างกาย</b><div id="vtitle"></div></div><button id="mini" hidden></button></div>
+<div id="bar"><div class="bl"><img src="assets/i-run.webp" alt=""><div><b>โปรแกรมดูแลร่างกาย</b><div id="vtitle"></div></div></div><div style="display:flex;gap:10px;align-items:center"><button id="mini" hidden></button><div id="who"><img src="assets/girl-run.webp" alt=""><div><b id="whon"></b><small id="whog"></small></div></div></div></div>
 <nav id="nav" aria-label="เมนูหลัก">
- <a href="#stretch" data-v="stretch"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M4 9.5l8 2 8-2M12 11.5v4.5l-4 5.5M12 16l4 5.5"/></svg>ท่ายืด</a>
- <a href="#calc" data-v="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 11.5h1M14.5 11.5h1M8.5 16h1M14.5 16h1"/></svg>คำนวณ</a>
- <a href="#sleep" data-v="sleep"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>การนอน</a>
- <a href="#pain" data-v="pain"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>อาการปวด</a>
- <a href="#food" data-v="food"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0zM9 7.5c0-2 2-2 2-4M14 7.5c0-2 2-2 2-4"/></svg>โภชนาการ</a>
+ <div class="brand"><img src="assets/i-run.webp" alt=""><div><b>โปรแกรม<br>ดูแลร่างกาย</b><small>Body Care &amp; Wellness</small></div></div>
+ <a href="#home" data-v="home"><img src="assets/i-heart.webp" alt=""><span>หน้าหลัก</span></a>
+ <a href="#stretch" data-v="stretch"><img src="assets/i-stretch.webp" alt=""><span>ท่ายืด</span></a>
+ <a href="#calc" data-v="calc"><img src="assets/i-calc.webp" alt=""><span>คำนวณ</span></a>
+ <a href="#sleep" data-v="sleep"><img src="assets/i-moon.webp" alt=""><span>การนอน</span></a>
+ <a href="#pain" data-v="pain"><img src="assets/i-plus.webp" alt=""><span>อาการปวด</span></a>
+ <a href="#food" data-v="food"><img src="assets/i-bowl.webp" alt=""><span>โภชนาการ</span></a>
+ <div class="deco"><img src="assets/shoe.webp" alt=""><img src="assets/bottle.webp" alt=""></div>
 </nav>
 
 <style>
-#top{background:var(--coral);color:#fff;padding-bottom:20px}
-#top h1{font-size:clamp(32px,5vw,50px)}
-#top p{margin:8px 0 18px;font-size:17px;max-width:60ch;opacity:.95}
+#top{background:linear-gradient(180deg,light-dark(#cfe5ff,#13264a),var(--bg));color:var(--ink);padding-bottom:20px;overflow:hidden}
+#top .wrap{position:relative}
+#top h1{font-size:clamp(30px,4.6vw,46px);color:var(--ink)}
+#top p{margin:8px 0 18px;font-size:17px;max-width:60ch;color:var(--muted)}
 
 #tabs{display:grid;gap:10px}
 #jump{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0!important;font-size:15px}
@@ -72,12 +112,96 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .tg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tg span{flex:0 0 6em;font-weight:600;font-size:15px}
 
-#tabs button{border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:#fff;color:#7a2414;font-weight:600}
-#tabs button[aria-pressed=true]{background:var(--teal);color:#fff}
+#tabs button{border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+#tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
+.tg span{color:var(--muted)}
 @media(max-width:700px){#top{padding-block:16px 14px}#top h1{font-size:26px}#top p{display:none}#tabs{margin-top:12px;gap:8px}.tg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.tg::-webkit-scrollbar{display:none}.tg span{flex:none;font-size:14px;width:4.2em;line-height:1.2}#tabs button{flex:none;min-height:40px;padding:8px 14px}}
 </style>
+<style>
+#home{padding-bottom:28px}
+.hero{position:relative;background:linear-gradient(180deg,light-dark(#bfdcff,#14294f) 0%,light-dark(#e3f0ff,#0f1d38) 62%,var(--bg) 100%);overflow:hidden}
+.hero svg.sky{position:absolute;inset:auto 0 0 0;width:100%;height:62%;opacity:light-dark(1,.45)}
+.sun{position:absolute;right:24%;top:26%;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#fff6c4 0%,#ffd45c 70%);opacity:light-dark(.95,.5)}
+@media(max-width:700px){.sun{right:8%;top:40%;width:60px;height:60px}}
+.hwrap{position:relative;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:26px max(4vw,16px) 0}
+.htxt{padding-bottom:22px}
+#hello{font-size:clamp(28px,4vw,42px);color:var(--ink)}
+.htxt p{margin:6px 0 16px;color:var(--muted);font-size:16px}
+.hgirl{height:clamp(170px,26vw,300px);width:auto;filter:drop-shadow(0 14px 18px rgba(20,60,130,.18));margin-bottom:-6px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.st{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:8px 12px 8px 8px;box-shadow:var(--shadow);min-width:0}
+.st img{width:38px;height:38px;object-fit:contain}
+.st small{display:block;color:var(--muted);font-size:12.5px;line-height:1.1}
+.st b{font:600 21px/1.1 Kanit,sans-serif;white-space:nowrap}
+.st b em{font:500 12px Anuphan,sans-serif;color:var(--muted);font-style:normal}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font:600 12.5px Anuphan,sans-serif;color:#fff;vertical-align:middle}
+.hgrid{max-width:1240px;margin:0 auto;padding:6px max(4vw,16px) 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hgrid{grid-template-columns:minmax(0,1fr)}.hwrap{grid-template-columns:minmax(0,1fr) 120px}.hgirl{height:170px;margin-right:-10px}.st{flex:1 1 calc(50% - 10px)}.st b{font-size:18px}.htxt{padding-bottom:14px}}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:16px 18px 18px;min-width:0}
+.card>header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card>header img{width:38px;height:38px;object-fit:contain}
+.card>header h3{font-size:19px;flex:1}
+.card>header small{display:block;font:400 13px Anuphan,sans-serif;color:var(--muted)}
+.go{width:36px;height:36px;border-radius:50%;border:0;background:light-dark(#eef4fd,#22304a);font-size:20px;line-height:1;color:var(--ink)}
+.rw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ring{position:relative;width:128px;height:128px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring>div{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center}
+.ring b{font:700 26px/1 Kanit,sans-serif}
+.ring small{font-size:12.5px;color:var(--muted)}
+.kv{display:grid;gap:7px;font-size:15px}
+.kv div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.kv b{font-weight:600;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.mini3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.mini3 div{background:light-dark(#f3f8ff,#1d2a44);border-radius:14px;padding:8px;text-align:center;font-size:12.5px;color:var(--muted)}
+.mini3 b{display:block;font:600 17px Kanit,sans-serif;color:var(--ink)}
+.mini3 img{height:30px;display:block;margin:0 auto 2px}
+.meals4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.meals4 div{background:light-dark(#f7faff,#1d2a44);border-radius:14px;padding:6px 4px 8px;text-align:center;font-size:12.5px}
+.meals4 img{height:46px;width:100%;object-fit:contain}
+.meals4 b{display:block;font:600 15px Kanit,sans-serif}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rlist button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:start;padding:7px 4px;border-radius:10px;font-size:15px;min-height:40px}
+.rlist button:hover{background:light-dark(#f3f8ff,#1d2a44)}
+.rlist i{width:20px;height:20px;border-radius:50%;border:2px solid #b9c6da;flex:none;display:grid;place-items:center}
+.rlist .on i{border-color:var(--green);background:var(--green)}
+.rlist .on i::after{content:"";width:7px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.sw2{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center}
+.sw2 .pic{background:light-dark(#e7f6e9,#183224);border-radius:16px;height:120px;display:grid;place-items:center;overflow:hidden}
+.sw2 .pic img{height:116px}
+.chipsm{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 12px;font-size:14px;color:var(--muted)}
+.chipsm b{color:var(--ink)}
+.actbars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px;border-bottom:1px solid var(--line)}
+.actbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--muted);position:relative}
+.actbars span.b{width:100%;max-width:30px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#36d1b3,#14a89a)}
+.actbars span.v{font-size:11.5px;margin-bottom:2px;color:var(--ink)}
+.actbars span.d{position:absolute;bottom:-20px}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px}
+.todo li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
+.todo i{width:22px;height:22px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin-top:1px}
+.todo i::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.cta{display:flex;justify-content:center;margin-top:8px}
+.wide2{grid-column:span 2}
+@media(max-width:1100px){.wide2{grid-column:auto}}
+.empty2{color:var(--muted);font-size:14px;padding:8px 0}
+</style>
+<section id="home" class="view" data-v="home">
+ <div class="hero">
+  <div class="sun"></div>
+  <svg class="sky" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 230 L170 120 L290 200 L430 90 L600 210 L760 110 L930 220 L1080 130 L1200 190 V300 H0Z" fill="#a9cdf7"/><path d="M0 260 L210 170 L360 240 L520 160 L700 250 L860 180 L1040 250 L1200 200 V300 H0Z" fill="#8dbcf2"/></svg>
+  <div class="hwrap">
+   <div class="htxt"><h1 id="hello">สวัสดีค่ะ</h1><p>ดูแลร่างกายให้แข็งแรง สมดุล และมีพลังในทุกวัน</p><div class="stats" id="hstats"></div></div>
+   <img class="hgirl" src="assets/girl-run.webp" alt="ตัวละครกำลังวิ่ง">
+  </div>
+ </div>
+ <div class="hgrid" id="hgrid"></div>
+</section>
+
 <header id="top" class="band view" data-v="stretch">
  <div class="wrap">
+  <img class="vimg" src="assets/girl-sidestretch.webp" alt="">
   <h1>ท่ายืดและวอร์มอัพ</h1>
   <p>เลือกกลุ่มของคุณและชุดท่า แล้วกดเริ่ม ระบบจะจับเวลาและบอกท่าถัดไปให้</p>
   <nav id="tabs" aria-label="เลือกกลุ่ม"></nav>
@@ -256,6 +380,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 </style>
 <section id="food" class="band view" data-v="food">
  <div class="wrap">
+  <img class="vimg" src="assets/girl-drink.webp" alt="">
   <h2>โภชนาการ</h2>
   <p class="lead" id="flead"></p>
   <div class="fc" style="margin-bottom:14px">
@@ -328,6 +453,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 </style>
 <section id="tools" class="band view" data-v="calc">
  <div class="wrap">
+  <img class="vimg" src="assets/girl-salad.webp" alt="">
   <h2>เครื่องคำนวณพลังงานและสุขภาพ</h2>
   <p class="lead">กรอกข้อมูลร่างกายครั้งเดียว ระบบคำนวณ BMI, BMR, TDEE, น้ำหนักที่เหมาะสม โซนชีพจร และเป้าพลังงานต่อวันให้ แล้วใช้บันทึกอาหารกับการออกกำลังกายด้านล่างเทียบกับพลังงานที่ใช้จริง</p>
   <div class="tgrid">
@@ -340,6 +466,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
      <div><label for="ht">ส่วนสูง (ซม.)</label><input id="ht" type="number" inputmode="decimal" min="80" max="230" value="158"></div>
      <div><label for="wtp">น้ำหนัก (กก.)</label><input id="wtp" type="number" inputmode="decimal" min="15" max="250" value="55"></div>
     </div>
+    <label for="nick">ชื่อเล่น (ไม่บังคับ)</label><input id="nick" maxlength="20" placeholder="ใช้ทักทายในหน้าหลัก">
     <label for="waist">รอบเอว (ซม.) ไม่บังคับ</label><input id="waist" type="number" inputmode="decimal" min="40" max="200" placeholder="วัดระดับสะดือ">
     <label for="act">ระดับกิจกรรมต่อวัน</label>
     <select id="act">
@@ -430,6 +557,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 </style>
 <section id="sleep" class="band view" data-v="sleep">
  <div class="wrap">
+  <img class="vimg" src="assets/girl-sleep.webp" alt="">
   <h2>วิเคราะห์การนอนหลับ</h2>
   <p class="lead">บันทึกเวลาเข้านอน ตื่น และปัจจัยเมื่อวาน ระบบคำนวณเวลานอนจริง ประสิทธิภาพการนอน คะแนน เทียบกับชั่วโมงนอนที่แนะนำตามอายุ (ใช้อายุจากข้อมูลร่างกายด้านบน) พร้อมคำแนะนำเฉพาะตัว</p>
   <div class="tgrid">
@@ -502,6 +630,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 </style>
 <section id="pain" class="band view" data-v="pain">
  <div class="wrap">
+  <img class="vimg" src="assets/body-4.webp" alt="">
   <h2>แก้ปวดเบื้องต้นตามส่วนของร่างกาย</h2>
   <p class="lead">แตะจุดที่ปวดบนรูป หรือเลือกจากรายการ เพื่อดูสาเหตุที่พบบ่อย วิธีดูแลตัวเอง ท่าที่ช่วย และสัญญาณที่ควรไปพบแพทย์ เป็นข้อมูลเบื้องต้น ไม่ใช้แทนการตรวจวินิจฉัย</p>
   <div class="pgrid">
@@ -1048,7 +1177,7 @@ const nf=x=>Math.round(x).toLocaleString('th-TH');
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let prof=ld('bodycare.profile',null),LOG=ld('bodycare.log',{}),EXL=ld('bodycare.ex',{}),fcat='ทั้งหมด',vd=ymd(new Date());
-const PF=[['sex','sex'],['age','age'],['ht','h'],['wtp','w'],['waist','waist'],['act','act']];
+const PF=[['nick','nick'],['sex','sex'],['age','age'],['ht','h'],['wtp','w'],['waist','waist'],['act','act']];
 function readProf(){prof={};PF.forEach(([id,k])=>prof[k]=$(id).value);sv('bodycare.profile',prof)}
 function writeProf(){if(!prof)return;PF.forEach(([id,k])=>{if(prof[k]!=null&&prof[k]!=='')$(id).value=prof[k]})}
 function met(){const a=+$('age').value,h=+$('ht').value,w=+$('wtp').value,s=$('sex').value,act=+$('act').value,wa=+$('waist').value||0;
@@ -1270,9 +1399,73 @@ $('mvol').addEventListener('input',()=>{const v=vol();if(M)M.out.gain.setTargetA
 $('mfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(mfileEl){mfileEl.pause();URL.revokeObjectURL(mfileEl.src)}
  mfileEl=new Audio(URL.createObjectURL(f));mfileEl.loop=true;MN.file='ไฟล์ '+f.name;msel='file';renderMusic();musStart()});
 
+/* ---------- หน้าหลัก ---------- */
+function ringSvg(p,col){p=Math.max(0,Math.min(1,p||0));const C=2*Math.PI*52;return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="light-dark(#e6edf7,#26324a)" stroke-width="12" style="stroke:var(--line)"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg>`}
+function card(id,icon,title,sub,go,body,cls){return `<article class="card ${cls||''}" id="${id}"><header><img src="assets/${icon}.webp" alt=""><h3>${title}${sub?`<small>${sub}</small>`:''}</h3>${go?`<button class="go" data-go="${go}" aria-label="เปิด${title}">›</button>`:''}</header>${body}</article>`}
+function renderHome(){const M=met(),g=G[st.g],nick=($('nick').value||'').trim(),today=ymd(new Date());
+ $('hello').textContent='สวัสดีค่ะ'+(nick?' คุณ'+nick:'');
+ $('whon').textContent=nick||'ผู้ใช้';$('whog').textContent=g.tab;
+ const r=Math.round;
+ if(M){const [c,col]=M.adult?bmiCat(M.bmi):['',''];
+  $('hstats').innerHTML=[['i-scale','น้ำหนัก',`${M.w} <em>กก.</em>`],['tape','ส่วนสูง',`${M.h} <em>ซม.</em>`],['i-heart','BMI',`${M.bmi.toFixed(1)} ${c?`<span class="pill" style="background:${col}">${c==='ปกติ'?'ปกติ':c}</span>`:''}`],['i-flame','BMR',`${nf(M.bmr)} <em>kcal</em>`],['i-bars','TDEE',`${nf(M.tdee)} <em>kcal</em>`]].map(([i,l,v])=>`<div class="st"><img src="assets/${i}.webp" alt=""><div><small>${l}</small><b>${v}</b></div></div>`).join('')}
+ else $('hstats').innerHTML='<div class="st"><img src="assets/i-scale.webp" alt=""><div><small>ยังไม่มีข้อมูลร่างกาย</small><b style="font-size:16px">กรอกที่เมนูคำนวณ</b></div></div>';
+ let h='';
+ // 1 สุขภาพโดยรวม
+ if(M&&M.adult){const [c,col]=bmiCat(M.bmi),wr=M.wa?M.wa/M.h:0;
+  h+=card('c1','i-heart','สุขภาพโดยรวม','','calc',`<div class="rw"><div class="ring">${ringSvg((M.bmi-15)/20,col)}<div><small>BMI</small><b>${M.bmi.toFixed(1)}</b><span class="pill" style="background:${col};margin-top:4px">${c}</span></div></div>
+  <div class="kv"><div><span><i class="dot" style="background:#22b45a"></i>BMR</span><b>${nf(M.bmr)} kcal</b></div><div><span><i class="dot" style="background:#9ad14b"></i>TDEE</span><b>${nf(M.tdee)} kcal</b></div><div><span>น้ำหนักควรอยู่</span><b>${(18.5*M.m*M.m).toFixed(0)}–${(22.9*M.m*M.m).toFixed(0)} กก.</b></div></div></div>
+  <div class="mini3"><div><img src="assets/bottle.webp" alt="">น้ำ/วัน<b>${(M.w*.03).toFixed(1)}–${(M.w*.035).toFixed(1)} ล.</b></div><div><img src="assets/tape.webp" alt="">เอว/ส่วนสูง<b>${wr?wr.toFixed(2):'–'}</b></div><div><img src="assets/i-flame.webp" alt="">ชีพจรสูงสุด<b>${r(208-.7*M.a)}</b></div></div>`)}
+ else h+=card('c1','i-heart','สุขภาพโดยรวม','','calc',`<p class="empty2">กรอกเพศ อายุ ส่วนสูง น้ำหนัก ที่เมนูคำนวณ เพื่อดู BMI, BMR และ TDEE</p><div class="cta"><button class="btn" data-go="calc">กรอกข้อมูลร่างกาย</button></div>`);
+ // 2 ท่ายืด
+ const R0=g.routines[st.r],dn=!!done[st.g+':'+today];
+ h+=card('c2','i-run',R0.name,g.name,'stretch',`<div class="sw2"><ul class="rlist">${g.routines.map((x,i)=>`<li><button data-rt="${i}" class="${i===st.r?'on':''}"><i></i>${x.name}</button></li>`).join('')}</ul><div class="pic"><img src="assets/girl-lunge.webp" alt=""></div></div>
+  <div class="chipsm"><span>⏱ <b>${Math.round(total(R0)/60)}</b> นาที</span><span><b>${R0.ex.length}</b> ท่า</span><span>${dn?'<b style="color:var(--green)">วันนี้ทำแล้ว</b>':'วันนี้ยังไม่ได้ทำ'}</span></div>
+  <div class="cta"><button class="btn" data-start="1">▶ เริ่มฝึก</button></div>`);
+ // 3 การนอน
+ const sk=Object.keys(SLP).sort(),last=sk.length?SLP[sk[sk.length-1]]:null,SR=last&&sCalc(last);
+ h+=card('c3','i-moon','การนอนหลับ',SR?'คืนล่าสุด · '+dlabel(sk[sk.length-1]).replace('วันนี้ · ',''):'','sleep',SR?`<div class="rw"><div><div style="font:700 28px/1.1 Kanit,sans-serif">${hrs(SR.asleep)}</div><small style="color:var(--muted)">นอนหลับจริง · คะแนน ${SR.score}</small><img src="assets/girl-sleep.webp" alt="" style="height:78px;margin-top:6px"></div><div class="ring" style="justify-self:end">${ringSvg(SR.eff,'#22b45a')}<div><b>${Math.round(SR.eff*100)}%</b><small>ประสิทธิภาพ</small></div></div></div>
+  <div class="mini3"><div><img src="assets/bed.webp" alt="">เข้านอน<b>${last.bed}</b></div><div><img src="assets/sun.webp" alt="">ตื่นนอน<b>${last.wake}</b></div><div><img src="assets/stopwatch.webp" alt="">เป้าหมาย<b>${SR.lo}–${SR.hi} ชม.</b></div></div>`
+  :`<div class="sw2"><p class="empty2">ยังไม่มีบันทึกการนอน บันทึกคืนแรกเพื่อดูคะแนนและกราฟย้อนหลัง</p><img src="assets/girl-sleep.webp" alt=""></div><div class="cta"><button class="btn" data-go="sleep">บันทึกการนอน</button></div>`);
+ // 4 พลังงานและอาหาร
+ const items=LOG[today]||[],exK=(EXL[today]||[]).reduce((a,x)=>a+x.k,0),inK=items.reduce((a,x)=>a+x.k*x.q,0),use=M&&M.adult?M.tdee+exK:0;
+ const mkk=k=>items.filter(x=>(x.m||'s')===k).reduce((a,x)=>a+x.k*x.q,0),MI={b:'fruit',l:'bowl-chicken',d:'salmon',s:'smoothie'};
+ h+=card('c4','i-bowl','พลังงานและบันทึกอาหาร','วันนี้','calc',`<div class="rw"><div class="ring">${ringSvg(use?inK/use:0,inK>use&&use?'#ff5a36':'#22b45a')}<div><small>กินแล้ว</small><b>${nf(inK)}</b><small>kcal</small></div></div>
+  <div class="kv"><div><span><i class="dot" style="background:#22b45a"></i>กินเข้า</span><b>${nf(inK)} kcal</b></div><div><span><i class="dot" style="background:#ff9f2e"></i>ออกกำลังกาย</span><b>${nf(exK)} kcal</b></div><div><span><i class="dot" style="background:#9fb0c8"></i>${use&&inK>use?'เกิน':'คงเหลือ'}</span><b>${use?nf(Math.abs(use-inK))+' kcal':'–'}</b></div></div></div>
+  <div class="meals4">${MEALS.map(([k,n])=>`<div><img src="assets/${MI[k]}.webp" alt="">${n.replace('มื้อ','')}<b>${nf(mkk(k))}</b></div>`).join('')}</div>
+  <div class="cta"><button class="btn" data-go="calc" data-food="1">＋ บันทึกอาหารและแคลอรี่</button></div>`);
+ // 5 อาการปวด
+ const PP=P[pk];
+ h+=card('c5','i-plus','อาการปวดและการดูแล','','pain',`<div class="sw2"><div><b style="font:600 18px Kanit,sans-serif">${PP[0]}</b><p style="margin:4px 0 8px;font-size:14px;color:var(--muted)">${PP[1]}</p><p style="margin:0;font-size:14.5px">✓ ${PP[2][0]}</p></div><div class="pic" style="background:light-dark(#fff0ec,#3a1f1a)"><img src="assets/body-4.webp" alt=""></div></div><div class="cta"><button class="btn" data-go="pain">ดูวิธีดูแลทั้งหมด</button></div>`);
+ // 6 โภชนาการ
+ if(M&&M.adult){const pr=g.prot||[1,1.2],T=M.tdee;
+  h+=card('c6','i-apple','โภชนาการ','เป้าหมายต่อวันตาม TDEE','food',`<div class="sw2" style="grid-template-columns:110px minmax(0,1fr)"><img src="assets/bowl-chicken.webp" alt=""><div class="kv"><div><span>🥚 โปรตีน</span><b>${r(M.w*pr[0])}–${r(M.w*pr[1])} ก.</b></div><div><span>🍚 คาร์โบไฮเดรต</span><b>${r(T*.45/4)}–${r(T*.6/4)} ก.</b></div><div><span>🥑 ไขมัน</span><b>${r(T*.25/9)}–${r(T*.3/9)} ก.</b></div></div></div><p class="hint">โปรตีนตามกลุ่ม${g.name} · คาร์บ 45–60% ไขมัน 25–30% ของพลังงาน</p>`)}
+ else h+=card('c6','i-apple','โภชนาการ','','food',`<div class="sw2" style="grid-template-columns:110px minmax(0,1fr)"><img src="assets/bowl-chicken.webp" alt=""><p class="empty2">จานสุขภาพ 2:1:1 ผักครึ่งจาน ข้าว 1 ส่วน โปรตีน 1 ส่วน ดูคำแนะนำเฉพาะกลุ่มได้ที่เมนูโภชนาการ</p></div>`);
+ // 7 กิจกรรม 7 วัน
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),DN=['อา','จ','อ','พ','พฤ','ศ','ส'];
+ const mins=days.map(d=>{const k=ymd(d);return (EXL[k]||[]).reduce((a,x)=>a+(+x.m||0),0)+(Object.keys(G).some(gg=>done[gg+':'+k])?Math.round(total(g.routines[0])/60):0)});
+ const mx=Math.max(30,...mins),act=mins.filter(x=>x>0).length,sm=mins.reduce((a,b)=>a+b,0),kc=days.reduce((a,d)=>a+(EXL[ymd(d)]||[]).reduce((s2,x)=>s2+x.k,0),0);
+ h+=card('c7','i-bars','กิจกรรมและการออกกำลังกาย','7 วันล่าสุด (นาที)','calc',`<div class="actbars">${mins.map((v,i)=>`<div><span class="v">${v||''}</span><span class="b" style="height:${v/mx*80}%"></span><span class="d">${DN[days[i].getDay()]}</span></div>`).join('')}</div>
+  <div class="mini3" style="margin-top:28px"><div><img src="assets/i-run.webp" alt="">วันที่ขยับ<b>${act}/7</b></div><div><img src="assets/stopwatch.webp" alt="">รวมเวลา<b>${sm} นาที</b></div><div><img src="assets/i-flame.webp" alt="">เผาผลาญ<b>${nf(kc)}</b></div></div>`,'');
+ // 8 คำแนะนำวันนี้
+ const T=[];if(M&&M.adult){T.push(`ดื่มน้ำให้ได้ราว ${(M.w*.03).toFixed(1)}–${(M.w*.035).toFixed(1)} ลิตร`);if(g.prot)T.push(`กินโปรตีนให้ถึงราว ${r(M.w*g.prot[0])} กรัม กระจายทุกมื้อ`)}
+ T.push('ขยับร่างกายรวม 30–60 นาที หรือเดินให้บ่อยขึ้น');
+ const cw=$('cw').value||'06:00',[lo]=sTarget();T.push(`ถ้าตื่น ${cw} ควรเข้านอนราว ${hm(tm(cw)-lo*60-15)} เพื่อให้ได้ ${lo} ชม.`);
+ T.push(`ทำชุด "${R0.name}" วันนี้ ${Math.round(total(R0)/60)} นาที`);
+ h+=card('c8','calendar','คำแนะนำสุขภาพวันนี้','','',`<div class="sw2" style="grid-template-columns:minmax(0,1fr) 80px"><ul class="todo">${T.map(t=>`<li><i></i><span>${t}</span></li>`).join('')}</ul><img src="assets/target.webp" alt=""></div>`);
+ // 9 สัปดาห์นี้
+ const t0=new Date();t0.setHours(0,0,0,0);const mon=new Date(t0);mon.setDate(t0.getDate()-((t0.getDay()+6)%7));let wn=0;
+ for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);if(Object.keys(G).some(gg=>done[gg+':'+ymd(x)]))wn++}
+ const award=wn>=5?['trophy','ยอดเยี่ยม! ทำได้ 5 วันขึ้นไปแล้ว']:wn>=3?['medal','ดีมาก อีกนิดถึง 5 วัน']:wn>=1?['badge','เริ่มต้นได้ดี ทำต่อเนื่องนะ']:['mountain','เริ่มชุดแรกของสัปดาห์กันเลย'];
+ h+=card('c9','ribbon','เป้าหมายสัปดาห์นี้','ทำชุดท่ายืดครบ 5 วัน','stretch',`<div class="sw2" style="grid-template-columns:minmax(0,1fr) 100px"><div><div style="font:700 40px/1 Kanit,sans-serif">${wn}<small style="font-size:18px;color:var(--muted)"> / 7 วัน</small></div><div style="height:12px;border-radius:999px;background:var(--line);margin:10px 0;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,wn/5*100)}%;background:linear-gradient(90deg,#ffb52e,#ff7d3b)"></i></div><p style="margin:0;font-size:14.5px">${award[1]}</p></div><img src="assets/${award[0]}.webp" alt=""></div>`);
+ $('hgrid').innerHTML=h}
+$('hgrid').addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-rt],[data-start]');if(!t)return;
+ if(t.dataset.rt!=null){if(run)pause();st.r=+t.dataset.rt;st.i=0;renderGroup();build();renderRoutine();renderHome();return}
+ if(t.dataset.start){goView('stretch');setTimeout(()=>{$('player').scrollIntoView({block:'start'});if(!run)play()},40);return}
+ const v=t.dataset.go;goView(v);if(t.dataset.food)setTimeout(()=>$('tools-food').scrollIntoView({block:'start'}),40)});
+
 /* ---------- เมนูแอป ---------- */
-const VIEWS={stretch:'ท่ายืดและจับเวลา',calc:'BMI · BMR · TDEE · แคลอรี่',sleep:'วิเคราะห์การนอนหลับ',pain:'แก้ปวดเบื้องต้น',food:'โภชนาการและการดูแลร่างกาย'};
-function route(v,keep){if(!VIEWS[v])v='stretch';document.body.dataset.view=v;document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.v!==v);
+const VIEWS={home:'หน้าหลัก',stretch:'ท่ายืดและจับเวลา',calc:'BMI · BMR · TDEE · แคลอรี่',sleep:'วิเคราะห์การนอนหลับ',pain:'แก้ปวดเบื้องต้น',food:'โภชนาการและการดูแลร่างกาย'};
+function route(v,keep){if(!VIEWS[v])v='home';if(v==='home')renderHome();document.body.dataset.view=v;document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.v!==v);
  document.querySelectorAll('#nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  $('vtitle').textContent=VIEWS[v];mini();if(!keep)scrollTo(0,0)}
 function goView(v){try{if(location.hash!=='#'+v)location.hash=v}catch(e){}route(v)}
