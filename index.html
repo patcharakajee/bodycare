@@ -127,6 +127,9 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .htxt{padding-bottom:22px}
 #hello{font-size:clamp(28px,4vw,42px);color:var(--ink)}
 .htxt p{margin:6px 0 16px;color:var(--muted);font-size:16px}
+.hsample{margin:-8px 0 10px!important;font-size:14px!important;color:light-dark(#8a4b00,#ffc78a)!important}
+.hsample[hidden]{display:none}
+.lnk{border:0;background:none;padding:0;color:var(--blue);font-weight:600;text-decoration:underline;font-size:inherit;min-height:0}
 .hgirl{height:clamp(170px,26vw,300px);width:auto;filter:drop-shadow(0 14px 18px rgba(20,60,130,.18));margin-bottom:-6px}
 .stats{display:flex;gap:10px;flex-wrap:wrap}
 .st{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:8px 12px 8px 8px;box-shadow:var(--shadow);min-width:0}
@@ -192,7 +195,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
   <div class="sun"></div>
   <svg class="sky" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 230 L170 120 L290 200 L430 90 L600 210 L760 110 L930 220 L1080 130 L1200 190 V300 H0Z" fill="#a9cdf7"/><path d="M0 260 L210 170 L360 240 L520 160 L700 250 L860 180 L1040 250 L1200 200 V300 H0Z" fill="#8dbcf2"/></svg>
   <div class="hwrap">
-   <div class="htxt"><h1 id="hello">สวัสดีค่ะ</h1><p>ดูแลร่างกายให้แข็งแรง สมดุล และมีพลังในทุกวัน</p><div class="stats" id="hstats"></div></div>
+   <div class="htxt"><h1 id="hello">สวัสดีค่ะ</h1><p>ดูแลร่างกายให้แข็งแรง สมดุล และมีพลังในทุกวัน</p><p id="hsample" class="hsample" hidden>ตัวเลขด้านล่างเป็นค่าตัวอย่าง · <button class="lnk" data-go="calc">กรอกข้อมูลของคุณ</button></p><div class="stats" id="hstats"></div></div>
    <img class="hgirl" src="assets/girl-run.webp" alt="ตัวละครกำลังวิ่ง">
   </div>
  </div>
@@ -1031,17 +1034,23 @@ function ring(){mini();const s=steps[st.i];$('time').textContent=fmt(left);$('ar
 function beep(f,d){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 function setPlay(){$('play').textContent=run?'❚❚ พัก':'▶ เริ่ม';mini();try{if(run&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>wl=null)}).catch(()=>{});if(!run&&wl){wl.release();wl=null}}catch(e){}}
-let wl=null;
+let wl=null,active=0,lastTick=0;
 function mini(){const m=$('mini');m.hidden=!run||document.body.dataset.view==='stretch';if(!m.hidden)m.textContent='⏱ '+fmt(left)+' · '+steps[st.i].n}
 function play(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{ac&&ac.resume()}catch(e){}
- $('done').classList.remove('show');if(left<=0)go(0);run=true;endAt=Date.now()+left*1000;setPlay();beep(660,.15);if($('mauto').checked)musStart()}
+ $('done').classList.remove('show');if(left<=0){go(0);active=0}if(st.i===0&&left>=steps[0].t)active=0;run=true;endAt=Date.now()+left*1000;lastTick=Date.now();setPlay();beep(660,.15);if($('mauto').checked)musStart()}
 function pause(){run=false;left=Math.max(0,(endAt-Date.now())/1000);setPlay();ring();if($('mauto').checked)musStop()}
 function go(i){st.i=Math.max(0,Math.min(steps.length-1,i));left=steps[st.i].t;lastSec=-1;if(run)endAt=Date.now()+left*1000;renderStep()}
-function finish(){run=false;left=0;setPlay();ring();$('done').classList.add('show');beep(880,.2);setTimeout(()=>beep(1175,.35),220);
- done[st.g+':'+ymd(new Date())]=true;save();renderWeek();if($('mauto').checked)setTimeout(musStop,1500)}
+function finish(){run=false;left=0;setPlay();ring();beep(880,.2);setTimeout(()=>beep(1175,.35),220);
+ const tot=steps.reduce((a,x)=>a+x.t,0),mins=Math.round(active/60),k=st.g+':'+ymd(new Date());
+ if(active>=tot*0.5){const prev=typeof done[k]==='number'?done[k]:0;done[k]=prev+Math.max(1,mins);save();renderWeek();
+  $('done').textContent=`เยี่ยมมาก ทำครบทั้งชุดแล้ว (${Math.max(1,mins)} นาที) ระบบติ๊กวันนี้ให้เรียบร้อย`}
+ else $('done').textContent=`จบชุดแล้ว แต่ทำไปจริงราว ${mins} นาที จาก ${Math.round(tot/60)} นาที จึงยังไม่ติ๊กให้อัตโนมัติ (ติ๊กเองในตารางสัปดาห์ได้)`;
+ $('done').classList.add('show');active=0;if($('mauto').checked)setTimeout(musStop,1500)}
 
-setInterval(()=>{if(!run)return;const rem=(endAt-Date.now())/1000;
- if(rem<=0){if(st.i<steps.length-1){beep(880,.25);go(st.i+1)}else finish();return}
+setInterval(()=>{if(!run)return;const now=Date.now();active+=Math.min(5,(now-lastTick)/1000);lastTick=now;let rem=(endAt-now)/1000;
+ if(rem<=0){let moved=false;while(rem<=0&&st.i<steps.length-1){st.i++;endAt+=steps[st.i].t*1000;rem=(endAt-now)/1000;moved=true}
+  if(rem<=0){finish();return}
+  beep(880,.25);left=rem;lastSec=-1;renderStep();return}
  left=rem;const sec=Math.ceil(rem);if(sec!==lastSec){lastSec=sec;if(sec<=3)beep(440,.1);ring();$('count').textContent=`ท่า ${st.i+1}/${steps.length} · เหลือรวม ${fmt(steps.slice(st.i+1).reduce((a,x)=>a+x.t,0)+left)}`}else ring()},200);
 
 function renderWeek(){const t=new Date();t.setHours(0,0,0,0);const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));let n=0;
@@ -1972,7 +1981,7 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('play').addEventListener('click',()=>run?pause():play());
 $('prev').addEventListener('click',()=>go(st.i-1));
 $('next').addEventListener('click',()=>{if(st.i<steps.length-1)go(st.i+1);else finish()});
-$('reset').addEventListener('click',()=>{if(run)pause();$('done').classList.remove('show');go(0)});
+$('reset').addEventListener('click',()=>{active=0;if(run)pause();$('done').classList.remove('show');go(0)});
 $('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent='เสียง: '+(sound?'เปิด':'ปิด');$('snd').setAttribute('aria-pressed',sound)});
 /* ---------- การนอน ---------- */
 const QL=['แย่มาก','ไม่ค่อยดี','พอใช้','ดี','ดีมาก'];
@@ -2126,6 +2135,7 @@ function renderHome(){const M=met(),g=G[st.g],nick=($('nick').value||'').trim(),
  $('hello').textContent='สวัสดีค่ะ'+(nick?' คุณ'+nick:'');
  $('whon').textContent=nick||'ผู้ใช้';$('whog').textContent=g.tab;
  const r=Math.round;
+ const sample=!prof;$('hsample').hidden=!sample;
  if(M){const [c,col]=M.adult?bmiCat(M.bmi):['',''];
   $('hstats').innerHTML=[['i-scale','น้ำหนัก',`${M.w} <em>กก.</em>`],['tape','ส่วนสูง',`${M.h} <em>ซม.</em>`],['i-heart','BMI',`${M.bmi.toFixed(1)} ${c?`<span class="pill" style="background:${col}">${c==='ปกติ'?'ปกติ':c}</span>`:''}`],['i-flame','BMR',`${nf(M.bmr)} <em>kcal</em>`],['i-bars','TDEE',`${nf(M.tdee)} <em>kcal</em>`]].map(([i,l,v])=>`<div class="st"><img src="assets/${i}.webp" alt=""><div><small>${l}</small><b>${v}</b></div></div>`).join('')}
  else $('hstats').innerHTML='<div class="st"><img src="assets/i-scale.webp" alt=""><div><small>ยังไม่มีข้อมูลร่างกาย</small><b style="font-size:16px">กรอกที่เมนูคำนวณ</b></div></div>';
@@ -2162,7 +2172,7 @@ function renderHome(){const M=met(),g=G[st.g],nick=($('nick').value||'').trim(),
  else h+=card('c6','i-apple','โภชนาการ','','food',`<div class="sw2" style="grid-template-columns:110px minmax(0,1fr)"><img src="assets/bowl-chicken.webp" alt=""><p class="empty2">จานสุขภาพ 2:1:1 ผักครึ่งจาน ข้าว 1 ส่วน โปรตีน 1 ส่วน ดูคำแนะนำเฉพาะกลุ่มได้ที่เมนูโภชนาการ</p></div>`);
  // 7 กิจกรรม 7 วัน
  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),DN=['อา','จ','อ','พ','พฤ','ศ','ส'];
- const mins=days.map(d=>{const k=ymd(d);return (EXL[k]||[]).reduce((a,x)=>a+(+x.m||0),0)+(Object.keys(G).some(gg=>done[gg+':'+k])?Math.round(total(g.routines[0])/60):0)});
+ const mins=days.map(d=>{const k=ymd(d);return (EXL[k]||[]).reduce((a,x)=>a+(+x.m||0),0)+Object.keys(G).reduce((a,gg)=>{const v=done[gg+':'+k];return a+(typeof v==='number'?v:v?Math.round(total(G[gg].routines[0])/60):0)},0)});
  const mx=Math.max(30,...mins),act=mins.filter(x=>x>0).length,sm=mins.reduce((a,b)=>a+b,0),kc=days.reduce((a,d)=>a+(EXL[ymd(d)]||[]).reduce((s2,x)=>s2+x.k,0),0);
  h+=card('c7','i-bars','กิจกรรมและการออกกำลังกาย','7 วันล่าสุด (นาที)','calc',`<div class="actbars">${mins.map((v,i)=>`<div><span class="v">${v||''}</span><span class="b" style="height:${v/mx*80}%"></span><span class="d">${DN[days[i].getDay()]}</span></div>`).join('')}</div>
   <div class="mini3" style="margin-top:28px"><div><img src="assets/i-run.webp" alt="">วันที่ขยับ<b>${act}/7</b></div><div><img src="assets/stopwatch.webp" alt="">รวมเวลา<b>${sm} นาที</b></div><div><img src="assets/i-flame.webp" alt="">เผาผลาญ<b>${nf(kc)}</b></div></div>`,'');
@@ -2177,7 +2187,25 @@ function renderHome(){const M=met(),g=G[st.g],nick=($('nick').value||'').trim(),
  for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);if(Object.keys(G).some(gg=>done[gg+':'+ymd(x)]))wn++}
  const award=wn>=5?['trophy','ยอดเยี่ยม! ทำได้ 5 วันขึ้นไปแล้ว']:wn>=3?['medal','ดีมาก อีกนิดถึง 5 วัน']:wn>=1?['badge','เริ่มต้นได้ดี ทำต่อเนื่องนะ']:['mountain','เริ่มชุดแรกของสัปดาห์กันเลย'];
  h+=card('c9','ribbon','เป้าหมายสัปดาห์นี้','ทำชุดท่ายืดครบ 5 วัน','stretch',`<div class="sw2" style="grid-template-columns:minmax(0,1fr) 100px"><div><div style="font:700 40px/1 Kanit,sans-serif">${wn}<small style="font-size:18px;color:var(--muted)"> / 7 วัน</small></div><div style="height:12px;border-radius:999px;background:var(--line);margin:10px 0;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,wn/5*100)}%;background:linear-gradient(90deg,#ffb52e,#ff7d3b)"></i></div><p style="margin:0;font-size:14.5px">${award[1]}</p></div><img src="assets/${award[0]}.webp" alt=""></div>`);
+ h+=card('c10','calendar','ข้อมูลของฉัน','สำรองและย้ายข้อมูลข้ามเครื่อง','',`<p style="margin:0 0 10px;font-size:14.5px;color:var(--muted)">ข้อมูลทั้งหมดเก็บอยู่ในเครื่องนี้เท่านั้น ควรสำรองไว้เป็นระยะ หรือใช้ย้ายไปเครื่องอื่น</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-bk="dl">⬇ สำรองเป็นไฟล์</button><button class="ghost" data-bk="cp" style="padding:0 14px;min-height:44px">คัดลอกข้อมูล</button><button class="ghost" data-bk="im" style="padding:0 14px;min-height:44px">นำเข้าข้อมูล</button></div>
+  <div id="bkbox" hidden style="margin-top:10px"><textarea id="bktext" rows="4" style="width:100%;font:13px ui-monospace,monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px" placeholder="วางข้อมูลสำรองที่คัดลอกไว้ที่นี่"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input type="file" id="bkfile" accept=".json,application/json" style="font-size:14px;max-width:100%"><button class="btn" data-bk="go">ยืนยันนำเข้า (แทนที่ข้อมูลเดิม)</button></div></div>
+  <p class="hint" id="bkmsg"></p>`,'wide2');
  $('hgrid').innerHTML=h}
+const BKEYS=['bodycare.v1','bodycare.profile','bodycare.log','bodycare.ex','bodycare.sleep','bodycare.g','bodycare.music'];
+function bkData(){const d={};BKEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)d[k]=v}catch(e){}});return JSON.stringify({app:'bodycare',version:1,saved:new Date().toISOString(),data:d})}
+function bkImport(txt){let o;try{o=JSON.parse(txt)}catch(e){return 'ข้อมูลไม่ถูกต้อง อ่านไม่ได้'}
+ if(!o||o.app!=='bodycare'||typeof o.data!=='object')return 'ไม่ใช่ไฟล์สำรองของโปรแกรมนี้';
+ const ks=Object.keys(o.data).filter(k=>BKEYS.includes(k)&&typeof o.data[k]==='string');if(!ks.length)return 'ไม่พบข้อมูลในไฟล์';
+ try{ks.forEach(k=>localStorage.setItem(k,o.data[k]))}catch(e){return 'บันทึกไม่ได้ พื้นที่เก็บข้อมูลของเบราว์เซอร์อาจเต็ม'}
+ setTimeout(()=>location.reload(),900);return 'นำเข้าแล้ว '+ks.length+' ชุดข้อมูล กำลังโหลดใหม่…'}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk]');if(!b)return;const a=b.dataset.bk,msg=t=>$('bkmsg').textContent=t;
+ if(a==='dl'){try{const u=URL.createObjectURL(new Blob([bkData()],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='bodycare-backup-'+ymd(new Date())+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg('ดาวน์โหลดไฟล์สำรองแล้ว ถ้าไม่มีไฟล์ขึ้นมา ให้ใช้ปุ่ม "คัดลอกข้อมูล" แทน')}catch(x){msg('ดาวน์โหลดไม่ได้ในหน้านี้ ใช้ปุ่ม "คัดลอกข้อมูล" แทน')}}
+ if(a==='cp'){const t=bkData();try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),1500))]);msg('คัดลอกแล้ว นำไปวางเก็บไว้ในโน้ตหรือส่งให้ตัวเองได้')}catch(x){$('bkbox').hidden=false;$('bktext').value=t;$('bktext').select();msg('คัดลอกอัตโนมัติไม่ได้ ข้อมูลอยู่ในช่องด้านบน เลือกทั้งหมดแล้วคัดลอกเองได้')}}
+ if(a==='im'){$('bkbox').hidden=false;$('bktext').value='';msg('วางข้อมูลที่คัดลอกไว้ หรือเลือกไฟล์สำรอง แล้วกดยืนยัน')}
+ if(a==='go'){const f=$('bkfile').files&&$('bkfile').files[0];const t=f?await f.text():$('bktext').value.trim();if(!t){msg('ยังไม่มีข้อมูลให้นำเข้า');return}msg(bkImport(t))}});
+$('hsample').addEventListener('click',e=>{if(e.target.closest('[data-go]'))goView('calc')});
 $('hgrid').addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-rt],[data-start]');if(!t)return;
  if(t.dataset.rt!=null){if(run)pause();st.r=+t.dataset.rt;st.i=0;renderGroup();build();renderRoutine();renderHome();return}
  if(t.dataset.start){goView('stretch');setTimeout(()=>{$('player').scrollIntoView({block:'start'});if(!run)play()},40);return}
