@@ -89,6 +89,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
  #who small{display:block;color:var(--muted);font-size:12px}}
 </style>
 <div id="bar"><div class="bl"><img src="assets/i-run.webp" alt=""><div><b>โปรแกรมดูแลร่างกาย</b><div id="vtitle"></div></div></div><div style="display:flex;gap:10px;align-items:center"><button id="mini" hidden></button><div id="who"><img src="assets/girl-run.webp" alt=""><div><b id="whon"></b><small id="whog"></small></div></div></div></div>
+<div id="rban" hidden role="alertdialog" aria-live="assertive"><img src="assets/girl-sidestretch.webp" alt=""><div><b>ถึงเวลาลุกยืดแล้ว</b><span id="rbtxt">นั่งนานแล้ว ลุกขึ้นยืดเหยียด 5 นาทีกันเถอะ</span></div><div class="rb"><button class="btn" data-r="go">▶ เริ่มยืด 5 นาที</button><button class="ghost" data-r="snooze" style="padding:0 14px;min-height:44px">เลื่อน 10 นาที</button><button class="ghost" data-r="x" style="padding:0 14px;min-height:44px">ปิด</button></div></div>
 <nav id="nav" aria-label="เมนูหลัก">
  <div class="brand"><img src="assets/i-run.webp" alt=""><div><b>โปรแกรม<br>ดูแลร่างกาย</b><small>Body Care &amp; Wellness</small></div></div>
  <a href="#home" data-v="home"><img src="assets/i-heart.webp" alt=""><span>หน้าหลัก</span></a>
@@ -228,8 +229,18 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 #days button.on{background:var(--coral);border-color:var(--coral);color:#fff}
 #days button.today{box-shadow:0 0 0 2px var(--teal)}
 #wk{color:var(--muted);font-size:14px;margin:8px 0 0}
+#remind{margin-top:18px}
+#remind h3{font-size:17px;margin-bottom:6px}
+.rsw{display:flex!important;align-items:center;gap:10px;font-size:16px!important;color:var(--ink)!important;min-height:44px;cursor:pointer}
+.rsw input{width:22px!important;height:22px;min-height:0!important;accent-color:var(--blue)}
+#rban{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;width:min(560px,calc(100% - 24px));background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 12px 36px rgba(10,40,100,.28);padding:14px 16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+#rban[hidden]{display:none}
+#rban img{width:56px;height:56px;object-fit:contain}
+#rban b{font:600 18px Kanit,sans-serif;display:block}
+#rban .rb{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:900px){#rban{bottom:24px;left:calc(50% + 118px)}}
 @media(max-width:880px){#main{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:18px}
- #side{display:contents}#gname{order:1}#gsub{order:2;margin:-8px 0 0}#routines{order:3}#player{order:4}#week{order:5;margin-top:6px}
+ #side{display:contents}#gname{order:1}#gsub{order:2;margin:-8px 0 0}#routines{order:3}#player{order:4}#week{order:5;margin-top:6px}#remind{order:6;margin-top:0}
  #routines{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-16px;padding:2px 16px 6px;scrollbar-width:none}
  #routines::-webkit-scrollbar{display:none}
  #routines button{flex:0 0 76%;scroll-snap-align:start}
@@ -245,6 +256,17 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
    <div id="days"></div>
    <p id="wk">ติ๊กเองได้ หรือระบบติ๊กให้เมื่อทำครบทั้งชุด (บันทึกในเครื่องนี้)</p>
   </div>
+  <div id="remind" class="tile f">
+   <h3>เตือนให้ลุกยืด</h3>
+   <label class="rsw" for="ron"><input type="checkbox" id="ron"> เปิดการเตือน</label>
+   <div class="row2">
+    <div><label for="rmin">ทุก</label><select id="rmin"><option value="30">30 นาที</option><option value="45">45 นาที</option><option value="60" selected>60 นาที</option><option value="90">90 นาที</option></select></div>
+    <div><label for="rwork">ช่วงเวลา</label><select id="rwork"><option value="1">08:00–18:00</option><option value="0">ทั้งวัน</option></select></div>
+   </div>
+   <p class="hint" id="rnext"></p>
+   <button class="ghost" id="rnotif" hidden style="padding:0 14px;min-height:44px;margin-top:6px">อนุญาตให้แจ้งเตือนบนเครื่อง</button>
+   <p class="hint">เตือนได้เฉพาะตอนที่แอปเปิดอยู่ ถ้าปิดแอปหรือล็อกจอ มือถือจะหยุดนับเวลา</p>
+  </div>
  </aside>
 
 <style>
@@ -252,10 +274,9 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 #ptop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
 #rname{font-size:clamp(22px,3vw,30px)}
 #count{opacity:.8;font-size:15px}
-#stage{display:grid;grid-template-columns:minmax(0,130px) minmax(0,220px) minmax(0,1fr);gap:22px;align-items:center;margin-top:18px}
-@media(max-width:640px){#stage{grid-template-columns:minmax(0,90px) minmax(0,1fr)}#info{grid-column:1/-1}}
-#body .z{fill:rgba(255,255,255,.16);transition:fill .3s}
-#body .z.on{fill:var(--coral)}
+#stage{display:grid;grid-template-columns:minmax(0,190px) minmax(0,200px) minmax(0,1fr);gap:20px;align-items:center;margin-top:18px}
+@media(max-width:640px){#stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#info{grid-column:1/-1}}
+#pose{width:100%;height:auto;display:block;--pz-on:rgba(255,255,255,.95);--pz-hi:#ff8466;--pz-prop:rgba(255,255,255,.32);background:rgba(255,255,255,.07);border-radius:18px}
 #ring{position:relative}
 #ring svg{width:100%;height:auto;display:block}
 #ring .bg{stroke:rgba(255,255,255,.15)}
@@ -297,23 +318,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
  <section id="player" aria-live="polite">
   <div id="ptop"><h2 id="rname"></h2><span id="count"></span></div>
   <div id="stage">
-   <svg id="body" viewBox="0 0 120 240" role="img" aria-label="ส่วนของร่างกายที่ยืดในท่านี้">
-    <circle class="z" data-z="head" cx="60" cy="20" r="15"/>
-    <rect class="z" data-z="neck" x="54" y="34" width="12" height="11" rx="3"/>
-    <circle class="z" data-z="shoulder" cx="37" cy="54" r="10"/>
-    <circle class="z" data-z="shoulder" cx="83" cy="54" r="10"/>
-    <rect class="z" data-z="chest" x="43" y="46" width="34" height="34" rx="9"/>
-    <rect class="z" data-z="arm" x="22" y="62" width="12" height="62" rx="6"/>
-    <rect class="z" data-z="arm" x="86" y="62" width="12" height="62" rx="6"/>
-    <rect class="z" data-z="core" x="45" y="82" width="30" height="28" rx="6"/>
-    <rect class="z" data-z="hip" x="40" y="111" width="40" height="22" rx="10"/>
-    <rect class="z" data-z="thigh" x="42" y="135" width="16" height="45" rx="8"/>
-    <rect class="z" data-z="thigh" x="62" y="135" width="16" height="45" rx="8"/>
-    <rect class="z" data-z="calf" x="43" y="183" width="14" height="38" rx="7"/>
-    <rect class="z" data-z="calf" x="63" y="183" width="14" height="38" rx="7"/>
-    <ellipse class="z" data-z="ankle" cx="49" cy="229" rx="10" ry="6"/>
-    <ellipse class="z" data-z="ankle" cx="71" cy="229" rx="10" ry="6"/>
-   </svg>
+   <svg id="pose" viewBox="0 0 200 240" role="img" aria-label="ภาพท่าทางของท่านี้ ส่วนที่ยืดเป็นสีส้ม"></svg>
    <div id="ring">
     <svg viewBox="0 0 130 130"><circle class="bg" cx="65" cy="65" r="56" fill="none" stroke-width="10"/><circle id="arc" cx="65" cy="65" r="56" fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 65 65)" stroke-dasharray="351.86" stroke-dashoffset="0"/></svg>
     <div id="time">0:00</div>
@@ -433,6 +438,9 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 #sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-bottom:10px}
 #sum b{display:block;font:700 24px/1.1 Kanit,sans-serif}
 #sum small{font-size:13px;color:var(--muted)}
+#flist li{grid-template-columns:minmax(0,1fr) auto auto auto}
+.star{color:var(--muted);font-size:18px}
+.star.on{color:#f0a500;border-color:#f0c040!important}
 .mpick{margin:4px 0 6px}
 .mpick button[aria-pressed=true]{background:var(--mc);border-color:var(--mc);color:#fff;font-weight:600}
 #mbar{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--line);margin:6px 0 10px}
@@ -447,6 +455,16 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .mh2 span{margin-inline-start:auto;font-weight:600;white-space:nowrap}
 .mblk .list{border-top:0;max-height:none}
 #fcount{margin:6px 0 0}
+#wchart{position:relative;height:200px;margin-top:10px}
+#wchart svg{width:100%;height:100%;display:block}
+#wsum b{font:600 22px Kanit,sans-serif;color:var(--ink)}
+.glasses{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.glasses i{width:20px;height:28px;border-radius:3px 3px 8px 8px;border:2px solid #7cc4ff;display:block}
+.glasses i.on{background:linear-gradient(#cdeeff,#3aa0ff);border-color:#3aa0ff}
+.wrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrow b{font:700 28px/1 Kanit,sans-serif}
+.wrow small{display:block;color:var(--muted);font-size:13px}
+.wspark{width:100%;height:70px;display:block;margin-top:6px}
 @media(max-width:700px){#fcat,#mpick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#fcat button,#mpick button{flex:none}}
 #dnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 #dnav b{font-family:Kanit,sans-serif;font-weight:500;font-size:18px}
@@ -494,7 +512,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
     <p class="hint" id="fcount"></p>
     <div class="chips" id="fcat"></div>
     <ul class="list" id="flist"></ul>
-    <p class="hint">แคลอรี่เป็นค่าประมาณของเมนูทั่วไป สูตร น้ำมัน และขนาดจานจริงต่างกันได้ราว 20–30%</p>
+    <p class="hint">แคลอรี่เป็นค่าประมาณของเมนูทั่วไป สูตร น้ำมัน และขนาดจานจริงต่างกันได้ราว 20–30% · เมนูจานเดียวยอดนิยมปรับตามค่าที่กรมอนามัยเผยแพร่ · เป้าแต่ละมื้อแบ่งตามคำแนะนำกรมอนามัย: เช้า 20% กลางวัน 30% เย็น 30% อาหารว่าง 20%</p>
    </div>
    <div class="tile">
     <div id="dnav"><button class="ghost" id="dprev" aria-label="วันก่อนหน้า">‹</button><b id="dlabel"></b><button class="ghost" id="dnext" aria-label="วันถัดไป">›</button></div>
@@ -525,6 +543,25 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
    <div class="tile">
     <small>การออกกำลังกายของวันที่เลือก</small>
     <ul class="list" id="exlog" style="margin-top:8px"></ul>
+   </div>
+  </div>
+
+  <h3 id="tools-weight">บันทึกน้ำหนักและรอบเอว</h3>
+  <div class="tgrid2">
+   <form id="wform" class="tile f" autocomplete="off">
+    <div class="row2">
+     <div><label for="wdate">วันที่</label><input id="wdate" type="date"></div>
+     <div><label for="wkg">น้ำหนัก (กก.)</label><input id="wkg" type="number" inputmode="decimal" step="0.1" min="15" max="250" placeholder="เช่น 55.4"></div>
+    </div>
+    <label for="wwa">รอบเอว (ซม.) ไม่บังคับ</label><input id="wwa" type="number" inputmode="decimal" step="0.5" min="40" max="200" placeholder="วัดระดับสะดือ">
+    <button class="btn" type="submit" style="width:100%;margin-top:12px">บันทึก</button>
+    <p class="hint" id="wmsg">ชั่งเวลาเดิม เช่น ตอนเช้าหลังเข้าห้องน้ำ จะเห็นแนวโน้มที่แม่นกว่า · บันทึกล่าสุดจะอัปเดตน้ำหนักในข้อมูลร่างกายให้ด้วย</p>
+    <ul class="list" id="wlist" style="margin-top:10px"></ul>
+   </form>
+   <div class="tile">
+    <small id="wsum">ยังไม่มีบันทึก</small>
+    <div id="wchart"></div>
+    <div class="gl" id="wlab"></div>
    </div>
   </div>
  </div>
@@ -1003,6 +1040,161 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const total=R=>R.ex.reduce((a,e)=>a+e[1]*(e[2]?2:1),0);
 const ZMAP={full:['head','neck','shoulder','chest','arm','core','hip','thigh','calf','ankle']};
+/* ---------- ภาพท่าทางประกอบแต่ละท่า (วาดจากมุมข้อต่อ) ---------- */
+const PZ_FLOOR=226;
+const F0={v:'f',t:0,aL:[-8,-4],aR:[8,4],lL:[-3,-3],lR:[3,3]};
+const S0={v:'s',t:0,aL:[6,14],aR:[-6,8],lL:[2,2],lR:[-2,-2]};
+const X=(b,o)=>Object.assign({},b,o);
+const LY={v:'s',t:-90,ht:0,aL:[-80,-90],aR:[-80,-90],lL:[135,10],lR:[135,10]};          /* นอนหงาย ชันเข่า */
+const SEAT={v:'s',t:0,aL:[40,90],aR:[30,85],lL:[88,0],lR:[90,0]};                       /* นั่งเก้าอี้ */
+const QD={v:'s',t:90,aL:[0,0],aR:[0,0],lL:[0,-90],lR:[0,-90]};                          /* คลานสี่ขา */
+const POSES={
+ stand:{f:[F0]},
+ breathe:{d:4200,f:[F0,X(F0,{aL:[-150,-172],aR:[150,172],ht:-6})]},
+ walk:{d:1100,f:[X(S0,{aL:[-25,-8],aR:[25,45],lL:[24,6],lR:[-20,-28]}),X(S0,{aL:[25,45],aR:[-25,-8],lL:[-20,-28],lR:[24,6]})]},
+ jog:{d:720,f:[X(S0,{t:8,aL:[-35,60],aR:[40,125],lL:[42,-12],lR:[-26,-95]}),X(S0,{t:8,aL:[40,125],aR:[-35,60],lL:[-26,-95],lR:[42,-12]})]},
+ sprint:{d:520,f:[X(S0,{t:16,aL:[-50,50],aR:[60,140],lL:[70,-5],lR:[-35,-110]}),X(S0,{t:16,aL:[60,140],aR:[-50,50],lL:[-35,-110],lR:[70,-5]})]},
+ highknee:{d:640,f:[X(S0,{t:3,aL:[-30,60],aR:[45,125],lL:[92,0],lR:[0,0]}),X(S0,{t:3,aL:[45,125],aR:[-30,60],lL:[0,0],lR:[92,0]})]},
+ march:{d:1000,f:[X(S0,{aL:[-20,40],aR:[30,90],lL:[60,0],lR:[0,0]}),X(S0,{aL:[30,90],aR:[-20,40],lL:[0,0],lR:[60,0]})]},
+ askip:{d:700,f:[X(S0,{t:4,aL:[-30,60],aR:[45,125],lL:[85,0],lR:[0,-10],lift:8}),X(S0,{t:4,aL:[45,125],aR:[-30,60],lL:[0,-10],lR:[85,0]})]},
+ buttkick:{d:640,f:[X(S0,{t:5,aL:[-25,50],aR:[30,105],lL:[-10,-162],lR:[0,0]}),X(S0,{t:5,aL:[30,105],aR:[-25,50],lL:[0,0],lR:[-10,-162]})]},
+ legswingfb:{d:1500,prop:'wall',f:[X(S0,{aL:[88,88],aR:[86,86],lR:[55,55]}),X(S0,{aL:[88,88],aR:[86,86],lR:[-35,-35]})]},
+ legswingside:{d:1500,f:[X(F0,{aL:[-72,-72],aR:[72,72],lR:[38,38]}),X(F0,{aL:[-72,-72],aR:[72,72],lR:[-18,-18]})]},
+ anklecircle:{d:1400,f:[X(S0,{aL:[40,40],aR:[30,30],lR:[25,10],fa:-30}),X(S0,{aL:[40,40],aR:[30,30],lR:[25,10],fa:30})]},
+ lunge:{f:[X(S0,{lR:[76,0],lL:[-40,-96],aL:[0,0],aR:[0,0]})]},
+ lungetwist:{d:2200,f:[X(S0,{lR:[76,0],lL:[-40,-96],aL:[-40,40],aR:[80,80]}),X(S0,{lR:[76,0],lL:[-40,-96],aL:[80,80],aR:[-40,40]})]},
+ lungewalk:{d:1800,f:[X(S0,{lR:[76,0],lL:[-40,-96]}),X(S0,{lL:[76,0],lR:[-40,-96]})]},
+ standhip:{f:[X(S0,{t:-4,lR:[50,0],lL:[-30,-30],aL:[-30,30],aR:[-30,30]})]},
+ wgs:{d:2600,f:[X(S0,{t:60,lR:[80,0],lL:[-40,-80],aL:[0,0],aR:[0,0]}),X(S0,{t:40,lR:[80,0],lL:[-40,-80],aL:[0,0],aR:[180,180]})]},
+ calfwall:{prop:'wall',f:[X(S0,{t:24,aL:[118,112],aR:[116,110],lR:[28,8],lL:[-26,-26]})]},
+ quad:{prop:'wall',f:[X(S0,{aL:[92,92],aR:[-30,-12],lR:[0,-166],lL:[0,0]})]},
+ hamstring:{prop:'step',f:[X(S0,{t:42,ht:10,lR:[78,80],lL:[0,0],aR:[72,78],aL:[62,70]})]},
+ hipflexor:{f:[X(S0,{lR:[82,0],lL:[-18,-90],aL:[-12,40],aR:[-12,40]})]},
+ fig4:{prop:'mat',f:[X(LY,{aL:[150,120],aR:[150,120],lL:[160,85],lR:[135,10]})]},
+ sidebend:{d:3200,f:[X(F0,{t:-6,aR:[190,210],aL:[-20,-10],lL:[-10,-10],lR:[10,10]}),X(F0,{t:-17,aR:[198,228],aL:[-22,-10],lL:[-10,-10],lR:[10,10]})]},
+ plank:{prop:'mat',f:[{v:'s',t:80,aL:[0,90],aR:[0,90],lL:[-81,-81],lR:[-79,-79]}]},
+ sideplank:{prop:'mat',f:[{v:'s',t:74,aL:[0,90],aR:[182,182],lL:[-76,-76],lR:[-74,-74]}]},
+ bridge:{d:2400,prop:'mat',f:[{v:'s',t:-96,ht:12,aL:[-88,-90],aR:[-88,-90],lL:[128,-4],lR:[128,-4]},{v:'s',t:-118,ht:24,aL:[-88,-90],aR:[-88,-90],lL:[108,-8],lR:[108,-8]}]},
+ clamshell:{d:2000,prop:'mat',f:[{v:'s',t:-90,ht:-30,aL:[-150,-100],aR:[-60,0],lL:[60,-40],lR:[60,-40]},{v:'s',t:-90,ht:-30,aL:[-150,-100],aR:[-60,0],lL:[60,-40],lR:[95,-30]}]},
+ calfraise:{d:1600,f:[X(F0,{}),X(F0,{lift:9})]},
+ balance1:{f:[X(S0,{aL:[78,78],aR:[78,78],lR:[80,0]})]},
+ hop:{d:700,f:[X(S0,{aL:[70,70],aR:[70,70],lR:[60,-30]}),X(S0,{aL:[70,70],aR:[70,70],lR:[60,-30],lift:12})]},
+ flamingo:{f:[X(S0,{aL:[82,82],aR:[82,82],lR:[6,-150]})]},
+ feettogether:{f:[X(F0,{lL:[-1,-1],lR:[1,1],aL:[-6,-4],aR:[6,4]})]},
+ tandem:{f:[X(S0,{lL:[-5,-5],lR:[6,6],aL:[60,60],aR:[50,50]})]},
+ heelstand:{d:1600,f:[X(S0,{}),X(S0,{fa:-35})]},
+ sidestep:{d:1400,f:[X(F0,{}),X(F0,{lR:[24,24]})]},
+ birddog:{d:2600,prop:'mat',f:[X(QD,{}),X(QD,{aR:[96,96],lR:[-92,-92]})]},
+ catcow:{d:3000,prop:'mat',f:[X(QD,{t:95,ht:35}),X(QD,{t:84,ht:-28})]},
+ deskcat:{d:3000,prop:'desk',f:[X(S0,{t:64,ht:30,aL:[78,78],aR:[78,78],lL:[8,8],lR:[8,8]}),X(S0,{t:56,ht:-25,aL:[80,80],aR:[80,80],lL:[8,8],lR:[8,8]})]},
+ chintuck:{d:2400,f:[X(S0,{}),X(S0,{hd:-6,ht:-6})]},
+ neckside:{d:3200,f:[X(F0,{}),X(F0,{ht:30})]},
+ neckdown:{d:3200,f:[X(F0,{}),X(F0,{ht:34,hd:4,aR:[150,200]})]},
+ neckturn:{d:3000,f:[X(F0,{ht:-14}),X(F0,{ht:14})]},
+ shrug:{d:1500,f:[X(F0,{}),X(F0,{sh:-8})]},
+ armcircle:{d:1300,f:[X(F0,{aL:[-55,-55],aR:[55,55]}),X(F0,{aL:[-135,-135],aR:[135,135]})]},
+ chestclasp:{f:[X(S0,{t:-6,ht:-10,aL:[-38,-30],aR:[-38,-30]})]},
+ wrist:{d:2400,f:[X(S0,{aR:[90,90],aL:[72,100]}),X(S0,{aR:[90,92],aL:[72,96]})]},
+ handopen:{d:1200,f:[X(S0,{aL:[84,84],aR:[86,86]}),X(S0,{aL:[84,90],aR:[86,92]})]},
+ seattwist:{d:3000,prop:'chair',f:[X(SEAT,{aL:[60,95],aR:[-30,40]}),X(SEAT,{aL:[-30,40],aR:[60,95]})]},
+ seatfig4:{prop:'chair',f:[X(SEAT,{t:25,aL:[60,80],aR:[60,80],lR:[80,-70]})]},
+ upperback:{f:[X(S0,{t:12,ht:26,aL:[88,92],aR:[88,92]})]},
+ eyes:{f:[X(F0,{ht:-8})]},
+ door:{prop:'door',f:[X(F0,{t:-4,aL:[-90,-180],aR:[90,180]})]},
+ wallangel:{d:2600,f:[X(F0,{aL:[-100,-170],aR:[100,170]}),X(F0,{aL:[-150,-165],aR:[150,165]})]},
+ scap:{d:2000,f:[X(S0,{aL:[0,90],aR:[0,90]}),X(S0,{aL:[-38,60],aR:[-38,60]})]},
+ crossarm:{f:[X(F0,{aR:[-72,-100],aL:[-30,60]})]},
+ triceps:{f:[X(F0,{aR:[178,12],aL:[160,120]})]},
+ backbend:{d:2600,f:[X(S0,{t:-4,aL:[-35,40],aR:[-35,40]}),X(S0,{t:-16,ht:-16,aL:[-35,40],aR:[-35,40]})]},
+ squat:{d:2600,f:[X(S0,{aL:[20,20],aR:[10,10]}),X(S0,{t:30,aL:[86,86],aR:[84,84],lL:[86,-10],lR:[86,-10]})]},
+ sittostand:{d:2800,prop:'chair',f:[X(SEAT,{t:10,aL:[60,80],aR:[60,80]}),X(S0,{aL:[60,80],aR:[60,80]})]},
+ kneeext:{d:2400,prop:'chair',f:[X(SEAT,{}),X(SEAT,{lR:[90,88]})]},
+ anklepump:{d:1400,prop:'chair',f:[X(SEAT,{lR:[80,40],fa:-25}),X(SEAT,{lR:[80,40],fa:30})]},
+ seatcalf:{prop:'chair',f:[X(SEAT,{lR:[82,82],fa:-25})]},
+ ballroll:{d:1600,prop:'ball',f:[X(SEAT,{lR:[88,8]}),X(SEAT,{lR:[88,-8]})]},
+ lyingrock:{d:2600,prop:'mat',f:[X(LY,{lL:[150,20],lR:[150,20]}),X(LY,{lL:[118,0],lR:[118,0]})]},
+ kneehug:{d:3000,prop:'mat',f:[X(LY,{lR:[200,110],aR:[160,140],aL:[160,140]}),X(LY,{lR:[212,120],aR:[170,150],aL:[170,150]})]},
+ lyingbreath:{d:4200,prop:'mat',f:[X(LY,{aR:[160,100],aL:[160,100]}),X(LY,{aR:[166,104],aL:[166,104],sh:-3})]},
+ lyinghams:{prop:'mat',f:[X(LY,{lL:[90,90],lR:[178,178],aR:[150,168],aL:[150,168]})]},
+ legswall:{prop:'wall',f:[X(LY,{lL:[178,178],lR:[180,180],aL:[-100,-90],aR:[-100,-90]})]},
+ sitbed:{d:3000,prop:'bed',f:[X(LY,{lL:[110,10],lR:[110,10]}),X(SEAT,{t:5,aL:[-10,0],aR:[-10,0]})]},
+ pushplus:{d:2000,prop:'mat',f:[{v:'s',t:78,aL:[0,0],aR:[0,0],lL:[-80,-80],lR:[-80,-80]},{v:'s',t:74,sh:-4,aL:[0,0],aR:[0,0],lL:[-80,-80],lR:[-80,-80]}]},
+ lat:{prop:'wall',f:[X(S0,{t:72,ht:8,aL:[100,100],aR:[100,100],lL:[10,10],lR:[10,10]})]},
+ child:{prop:'mat',f:[{v:'s',t:104,ht:12,aL:[96,96],aR:[96,96],lL:[62,-90],lR:[62,-90]}]},
+ trunkrot:{d:1800,f:[X(F0,{aL:[-70,-110],aR:[30,80]}),X(F0,{aL:[-30,-80],aR:[70,110]})]},
+ cycle:{d:900,prop:'bike',f:[{v:'s',t:34,aL:[70,80],aR:[70,80],lL:[70,-20],lR:[25,-40]},{v:'s',t:34,aL:[70,80],aR:[70,80],lL:[25,-40],lR:[70,-20]}]},
+ shuffle:{d:800,f:[X(F0,{lL:[-14,-4],lR:[14,4],aL:[-20,30],aR:[20,-30]}),X(F0,{lL:[-28,-14],lR:[28,14],aL:[-20,30],aR:[20,-30],lift:4})]},
+ butterfly:{d:1500,prop:'mat',f:[{v:'f',t:0,aL:[-14,-30],aR:[14,30],lL:[-58,45],lR:[58,-45]},{v:'f',t:0,aL:[-14,-30],aR:[14,30],lL:[-78,40],lR:[78,-40]}]},
+ jacks:{d:800,f:[X(F0,{}),X(F0,{aL:[-160,-172],aR:[160,172],lL:[-18,-18],lR:[18,18],lift:7})]},
+ treegrow:{d:2600,f:[X(F0,{}),X(F0,{aL:[-176,-178],aR:[176,178],lift:7})]},
+ toetouch:{d:3000,prop:'mat',f:[{v:'s',t:40,ht:10,aL:[70,80],aR:[70,80],lL:[90,90],lR:[90,90]},{v:'s',t:58,ht:16,aL:[78,86],aR:[78,86],lL:[90,90],lR:[90,90]}]}
+};
+const PMAP=[[/แพลงก์ด้านข้าง/,'sideplank'],[/แพลงก์/,'plank'],[/World/,'wgs'],[/ลันจ์ \+ บิด/,'lungetwist'],[/ลันจ์เดิน/,'lungewalk'],[/ยกเข่าสูง|จ็อกเปิดสะโพก|จ็อกปิดสะโพก/,'highknee'],
+ [/เตะส้นเท้า/,'buttkick'],[/A-skip/,'askip'],[/วิ่งเร่ง|สปรินต์/,'sprint'],[/จ็อก|วิ่งถอยหลัง/,'jog'],[/ปั่น/,'cycle'],[/เดิน/,'walk'],[/ย่ำเท้า/,'march'],
+ [/เหวี่ยงขาหน้า/,'legswingfb'],[/เหวี่ยงขาซ้าย/,'legswingside'],[/หมุนข้อเท้า/,'anklecircle'],[/ยืดน่องท่านั่ง/,'seatcalf'],[/ยืดน่อง/,'calfwall'],
+ [/ยืดต้นขาด้านหน้า/,'quad'],[/ต้นขาหลังท่านอน/,'lyinghams'],[/ยืดต้นขาด้านหลัง/,'hamstring'],[/ยืดสะโพกท่ายืน/,'standhip'],[/ยืดสะโพกด้านหน้า/,'hipflexor'],
+ [/ไขว่ห้าง/,'seatfig4'],[/เลข 4/,'fig4'],[/ลำตัวด้านข้าง/,'sidebend'],[/ข้างลำตัว \(Lat\)|หลังโน้มตัว/,'lat'],[/ยกสะโพก/,'bridge'],[/Clamshell/,'clamshell'],
+ [/เขย่ง/,'calfraise'],[/ทรงตัวขาเดียว|ยืนขาเดียว/,'balance1'],[/กระโดดขาเดียว/,'hop'],[/ฟลามิงโก/,'flamingo'],[/เท้าชิด/,'feettogether'],[/ต่อเท้า/,'tandem'],
+ [/ส้นเท้า/,'heelstand'],[/ก้าวข้าง/,'sidestep'],[/สไลด์ด้านข้าง/,'shuffle'],[/Bird-dog/,'birddog'],[/ยืนเท้าโต๊ะ/,'deskcat'],[/Cat-cow|แมวโก่ง/,'catcow'],
+ [/เก็บคาง/,'chintuck'],[/ก้มมองรักแร้/,'neckdown'],[/ยืดคอด้านข้าง|ยืดบ่า/,'neckside'],[/หันคอ/,'neckturn'],[/ยักไหล่|หมุนไหล่/,'shrug'],
+ [/หมุนแขน|กังหัน/,'armcircle'],[/ประสานมือหลัง|ยืดอก ประสาน/,'chestclasp'],[/ข้อมือ|นิ้ว/,'wrist'],[/กำมือ|กำ-แบ/,'handopen'],[/บิดลำตัวยืน/,'trunkrot'],
+ [/บิดลำตัว/,'seattwist'],[/หลังส่วนบน/,'upperback'],[/สายตา|มองไกล/,'eyes'],[/ขอบประตู/,'door'],[/Wall angel/,'wallangel'],[/วิดพื้น/,'pushplus'],
+ [/บีบสะบัก/,'scap'],[/ข้ามลำตัว/,'crossarm'],[/ต้นแขนด้านหลัง/,'triceps'],[/แอ่นหลัง/,'backbend'],[/ลุก-นั่ง/,'sittostand'],[/สควอต|เซ็ตเบา/,'squat'],
+ [/เหยียดเข่า/,'kneeext'],[/กระดกข้อเท้า/,'anklepump'],[/ลูกบอล/,'ballroll'],[/โยกซ้าย/,'lyingrock'],[/กอดเข่า/,'kneehug'],[/หายใจท้อง|ลูกโป่ง/,'lyingbreath'],
+ [/ขาพาดผนัง/,'legswall'],[/ขอบเตียง/,'sitbed'],[/ท่าเด็ก/,'child'],[/ผีเสื้อ|ขาหนีบ/,'butterfly'],[/กระโดดตบ/,'jacks'],[/ต้นไม้|ลุกยืดตัว/,'treegrow'],
+ [/แตะปลายเท้า/,'toetouch'],[/ยกแขนเหนือ|หายใจ/,'breathe']];
+const PZONE={neck:'neckside',shoulder:'shrug',chest:'chestclasp',arm:'wrist',core:'sidebend',hip:'lunge',thigh:'squat',calf:'calfwall',ankle:'anklecircle',head:'eyes',full:'stand'};
+function poseKey(name,zone){for(const [re,k] of PMAP)if(re.test(name))return k;return PZONE[zone]||'stand'}
+const dv=a=>{a*=Math.PI/180;return [Math.sin(a),Math.cos(a)]};
+function poseJoints(P){const t=P.t||0,ut=[Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180)],rv=[-ut[1],ut[0]],add=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k];
+ const p=[100,140],neck=add(p,ut,56);
+ const hdir=[Math.sin((t+(P.ht||0))*Math.PI/180),-Math.cos((t+(P.ht||0))*Math.PI/180)];const hc=[neck[0]+hdir[0]*16+(P.hd||0),neck[1]+hdir[1]*16];
+ const front=P.v==='f',sh=P.sh||0;
+ const sL=front?[neck[0]-rv[0]*17-ut[0]*4,neck[1]-rv[1]*17-ut[1]*4+sh]:[neck[0]-ut[0]*4,neck[1]-ut[1]*4+sh];
+ const sR=front?[neck[0]+rv[0]*17-ut[0]*4,neck[1]+rv[1]*17-ut[1]*4+sh]:sL.slice();
+ const hL=front?add(p,rv,-9):p.slice(),hR=front?add(p,rv,9):p.slice();
+ const arm=(s,a)=>{const e=add(s,dv(a[0]),27);return [s,e,add(e,dv(a[1]),25)]};
+ const leg=(h,l,side)=>{const k=add(h,dv(l[0]),40),an=add(k,dv(l[1]),40);const toe=front?[an[0]+side*7,an[1]+1]:add(an,dv(l[1]+90+(P.fa||0)),12);return [h,k,an,toe]};
+ return {p,neck,hc,sL,sR,AL:arm(sL,P.aL||[0,0]),AR:arm(sR,P.aR||[0,0]),LL:leg(hL,P.lL||[0,0],-1),LR:leg(hR,P.lR||[0,0],1),front}}
+const lerp=(a,b,k)=>a+(b-a)*k;
+function poseMix(A,B,k){if(!B||k<=0)return A;const o={v:k<.5?A.v:B.v};for(const key of ['t','ht','hd','sh','fa','lift'])o[key]=lerp(A[key]||0,B[key]||0,k);
+ for(const key of ['aL','aR','lL','lR'])o[key]=[lerp((A[key]||[0,0])[0],(B[key]||[0,0])[0],k),lerp((A[key]||[0,0])[1],(B[key]||[0,0])[1],k)];return o}
+const poseCache={};
+function poseShift(key){if(poseCache[key])return poseCache[key];const J=poseJoints(POSES[key].f[0]);const pts=poseAll(J);let x0=1e9,x1=-1e9,y1=-1e9;pts.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])});
+ return poseCache[key]={dx:100-(x0+x1)/2,w:x1-x0}}
+function poseAll(J){return [J.hc,J.neck,J.p,...J.AL,...J.AR,...J.LL,...J.LR].map((q,i)=>i===0?[q[0],q[1]-14]:q)}
+function poseSVG(key,zone,k){const D=POSES[key]||POSES.stand,P=poseMix(D.f[0],D.f[1],k),J=poseJoints(P),pts=poseAll(J);
+ let y1=-1e9;pts.slice(1).forEach(q=>{y1=Math.max(y1,q[1])});y1=Math.max(y1,J.hc[1]+14);const dy=PZ_FLOOR-y1-(P.lift||0),dx=poseShift(key).dx;
+ const T=q=>[(q[0]+dx).toFixed(1),(q[1]+dy).toFixed(1)];const Z=new Set(zone==='full'?['head','neck','shoulder','chest','arm','core','hip','thigh','calf','ankle']:[zone]);
+ const col=z=>Z.has(z)?'var(--pz-hi)':'var(--pz-on)';const seg=(a,b,w,z,far)=>{const A=T(a),B=T(b);return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${col(z)}" stroke-width="${w}" stroke-linecap="round" opacity="${far?.55:1}"/>`};
+ const dot=(a,r,z,far)=>{const A=T(a);return `<circle cx="${A[0]}" cy="${A[1]}" r="${r}" fill="${col(z)}" opacity="${far?.55:1}"/>`};
+ const limbA=(A,far)=>seg(A[0],A[1],10,Z.has('shoulder')?'shoulder':'arm',far)+seg(A[1],A[2],9,'arm',far)+dot(A[0],6,'shoulder',far);
+ const limbL=(L,far)=>seg(L[0],L[1],14,Z.has('hip')?'hip':'thigh',far)+seg(L[1],L[2],12,'calf',far)+seg(L[2],L[3],8,'ankle',far);
+ const mid=[(J.p[0]+J.neck[0])/2,(J.p[1]+J.neck[1])/2];let s='';
+ /* อุปกรณ์ประกอบ */
+ const all=pts.map(T).map(q=>q.map(Number));const minX=Math.min(...all.map(q=>q[0])),maxX=Math.max(...all.map(q=>q[0]));const pp=T(J.p).map(Number);
+ const pr=D.prop,line='stroke="var(--pz-prop)" stroke-width="4" stroke-linecap="round" fill="none"';
+ if(pr==='wall')s+=`<line x1="${(maxX+9).toFixed(1)}" y1="${PZ_FLOOR}" x2="${(maxX+9).toFixed(1)}" y2="70" ${line}/>`;
+ if(pr==='door')s+=`<path d="M${(minX-8).toFixed(1)} ${PZ_FLOOR}V60M${(maxX+8).toFixed(1)} ${PZ_FLOOR}V60" ${line}/>`;
+ if(pr==='chair'||pr==='ball'){const sy=pp[1]+9;s+=`<path d="M${(pp[0]-24).toFixed(1)} ${sy.toFixed(1)}h30M${(pp[0]-20).toFixed(1)} ${sy.toFixed(1)}V${PZ_FLOOR}M${(pp[0]+2).toFixed(1)} ${sy.toFixed(1)}V${PZ_FLOOR}M${(pp[0]-24).toFixed(1)} ${sy.toFixed(1)}v-46" ${line}/>`}
+ if(pr==='ball'){const ft=T(J.LR[2]).map(Number);s+=`<circle cx="${(ft[0]+4).toFixed(1)}" cy="${PZ_FLOOR-8}" r="8" fill="var(--pz-prop)"/>`}
+ if(pr==='bed')s+=`<rect x="${(pp[0]-70).toFixed(1)}" y="${(pp[1]+8).toFixed(1)}" width="80" height="${(PZ_FLOOR-pp[1]-8).toFixed(1)}" rx="6" fill="var(--pz-prop)" opacity=".7"/>`;
+ if(pr==='desk')s+=`<path d="M${(maxX-10).toFixed(1)} ${(T(J.AR[2])[1]*1+3).toFixed(1)}h46M${(maxX+30).toFixed(1)} ${(T(J.AR[2])[1]*1+3).toFixed(1)}V${PZ_FLOOR}" ${line}/>`;
+ if(pr==='step'){const ft=T(J.LR[2]).map(Number);s+=`<rect x="${(ft[0]-10).toFixed(1)}" y="${(ft[1]+5).toFixed(1)}" width="30" height="${Math.max(4,PZ_FLOOR-ft[1]-5).toFixed(1)}" rx="3" fill="var(--pz-prop)"/>`}
+ if(pr==='bike'){s+=`<circle cx="${(pp[0]-38).toFixed(1)}" cy="${PZ_FLOOR-17}" r="17" ${line}/><circle cx="${(pp[0]+58).toFixed(1)}" cy="${PZ_FLOOR-17}" r="17" ${line}/><path d="M${(pp[0]-38).toFixed(1)} ${PZ_FLOOR-17}L${pp[0].toFixed(1)} ${(pp[1]+6).toFixed(1)}L${(pp[0]+58).toFixed(1)} ${PZ_FLOOR-17}M${pp[0].toFixed(1)} ${(pp[1]+6).toFixed(1)}L${(pp[0]+42).toFixed(1)} ${(pp[1]-30).toFixed(1)}" ${line}/>`}
+ if(pr==='mat')s+=`<rect x="20" y="${PZ_FLOOR}" width="160" height="5" rx="2.5" fill="var(--pz-prop)"/>`;
+ s+=`<line x1="10" y1="${PZ_FLOOR+1}" x2="190" y2="${PZ_FLOOR+1}" stroke="var(--pz-prop)" stroke-width="2" opacity=".6"/>`;
+ /* ตัว: แขนขาด้านไกล → ลำตัว → ศีรษะ → แขนขาด้านใกล้ */
+ if(!J.front)s+=limbL(J.LL,1)+limbA(J.AL,1);
+ s+=seg(J.p,mid,24,'core')+seg(mid,J.neck,24,'chest')+dot(J.p,11,'hip')+seg(J.neck,[(J.neck[0]+J.hc[0])/2,(J.neck[1]+J.hc[1])/2],9,'neck')+dot(J.hc,14,'head');
+ if(J.front)s+=limbL(J.LL,0)+limbA(J.AL,0);
+ s+=limbL(J.LR,0)+limbA(J.AR,0);return s}
+
+let curPose='stand',curZone='full',poseT0=performance.now(),poseLast=0;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawPose(){const D=POSES[curPose]||POSES.stand;let k=0;if(D.f[1])k=reduceMotion?1:.5-.5*Math.cos((performance.now()-poseT0)/(D.d||2000)*2*Math.PI);$('pose').innerHTML=poseSVG(curPose,curZone,k)}
+(function poseLoop(t){if(t-poseLast>40&&document.body.dataset.view==='stretch'&&!document.hidden){poseLast=t;try{drawPose()}catch(e){}}requestAnimationFrame(poseLoop)})(0);
+
 
 function build(){const R=G[st.g].routines[st.r];steps=[];R.ex.forEach(([n,t,s,z,c])=>{if(s){steps.push({n,t,z,c,side:'ข้างขวา'});steps.push({n,t,z,c,side:'ข้างซ้าย'})}else steps.push({n,t,z,c,side:''})});if(st.i>=steps.length)st.i=0;left=steps[st.i].t}
 
@@ -1024,7 +1216,7 @@ function renderStep(){const s=steps[st.i];
  $('sname').textContent=s.n;$('cue').textContent=s.c;$('sidebadge').textContent=s.side;
  $('count').textContent=`ท่า ${st.i+1}/${steps.length} · เหลือรวม ${fmt(steps.slice(st.i+1).reduce((a,x)=>a+x.t,0)+left)}`;
  const nx=steps[st.i+1];$('nexts').textContent=nx?'ถัดไป: '+nx.n+(nx.side?' ('+nx.side+')':''):'ท่าสุดท้าย';
- const zs=ZMAP[s.z]||[s.z];document.querySelectorAll('#body .z').forEach(e=>e.classList.toggle('on',zs.includes(e.dataset.z)));
+ curPose=poseKey(s.n,s.z);curZone=s.z;poseT0=performance.now();drawPose();
  document.querySelectorAll('#steps button').forEach((b,i)=>{b.classList.toggle('cur',i===st.i);b.classList.toggle('past',i<st.i)});
  const cur=document.querySelector('#steps .cur');if(cur){const L=$('steps');L.scrollTop=cur.offsetTop-L.offsetTop-80}
  ring();}
@@ -1061,12 +1253,12 @@ function renderWeek(){const t=new Date();t.setHours(0,0,0,0);const mon=new Date(
 /* ---------- เครื่องคำนวณ ---------- */
 const F=[
 ['ข้าว/จานเดียว','ข้าวสวย','1 ทัพพี',80],['ข้าว/จานเดียว','ข้าวกล้อง','1 ทัพพี',80],['ข้าว/จานเดียว','ข้าวเหนียว','1 ห่อเล็ก (60 ก.)',150],
-['ข้าว/จานเดียว','ข้าวมันไก่','1 จาน',600],['ข้าว/จานเดียว','ข้าวขาหมู','1 จาน',690],['ข้าว/จานเดียว','ข้าวหมูแดง','1 จาน',540],
-['ข้าว/จานเดียว','ข้าวผัดหมู','1 จาน',560],['ข้าว/จานเดียว','ข้าวกะเพราหมูสับ','1 จาน',580],['ข้าว/จานเดียว','ข้าวกะเพราหมูสับ + ไข่ดาว','1 จาน',700],
-['ข้าว/จานเดียว','ข้าวไข่เจียว','1 จาน',450],['ข้าว/จานเดียว','ข้าวหน้าเป็ด','1 จาน',500],['ข้าว/จานเดียว','ข้าวคลุกกะปิ','1 จาน',410],
+['ข้าว/จานเดียว','ข้าวมันไก่','1 จาน',596],['ข้าว/จานเดียว','ข้าวขาหมู','1 จาน',690],['ข้าว/จานเดียว','ข้าวหมูแดง','1 จาน',540],
+['ข้าว/จานเดียว','ข้าวผัดหมู','1 จาน',560],['ข้าว/จานเดียว','ข้าวกะเพราหมูสับ','1 จาน',580],['ข้าว/จานเดียว','ข้าวกะเพราหมูสับ + ไข่ดาว','1 จาน',630],
+['ข้าว/จานเดียว','ข้าวไข่เจียว','1 จาน',445],['ข้าว/จานเดียว','ข้าวหน้าเป็ด','1 จาน',500],['ข้าว/จานเดียว','ข้าวคลุกกะปิ','1 จาน',410],
 ['ข้าว/จานเดียว','ข้าวต้มกุ้ง','1 ชาม',220],['ข้าว/จานเดียว','โจ๊กหมูใส่ไข่','1 ชาม',250],['ข้าว/จานเดียว','ข้าวราดแกงเขียวหวานไก่','1 จาน',520],
 ['เส้น','ก๋วยเตี๋ยวเส้นเล็กน้ำใส หมู','1 ชาม',320],['เส้น','บะหมี่เกี๊ยวหมูแดงน้ำ','1 ชาม',330],['เส้น','เย็นตาโฟ','1 ชาม',350],
-['เส้น','ก๋วยจั๊บ','1 ชาม',240],['เส้น','ผัดไทยกุ้งสด','1 จาน',550],['เส้น','ผัดซีอิ๊วหมู','1 จาน',680],['เส้น','ราดหน้าหมู','1 จาน',400],
+['เส้น','ก๋วยจั๊บ','1 ชาม',240],['เส้น','ผัดไทยกุ้งสด','1 จาน',545],['เส้น','ผัดซีอิ๊วหมู','1 จาน',680],['เส้น','ราดหน้าหมู','1 จาน',397],
 ['เส้น','ขนมจีนน้ำยา','1 จาน',380],['เส้น','ข้าวซอยไก่','1 ชาม',600],['เส้น','บะหมี่กึ่งสำเร็จรูป','1 ซอง',300],
 ['กับข้าว/แกง','ต้มยำกุ้งน้ำใส','1 ถ้วย',120],['กับข้าว/แกง','ต้มยำกุ้งน้ำข้น','1 ถ้วย',250],['กับข้าว/แกง','แกงเขียวหวานไก่','1 ถ้วย',240],
 ['กับข้าว/แกง','แกงจืดเต้าหู้หมูสับ','1 ถ้วย',90],['กับข้าว/แกง','ผัดผักรวม','1 จาน',150],['กับข้าว/แกง','ผัดผักบุ้งไฟแดง','1 จาน',180],
@@ -1101,13 +1293,13 @@ F.push(
 ['อาหารเช้า','ครัวซองต์','1 ชิ้น',230],['อาหารเช้า','ไข่ลวก','2 ฟอง',150],['อาหารเช้า','ข้าวไข่ต้ม + น้ำปลา','1 จาน',260],
 ['ข้าว/จานเดียว','ข้าวหมูกระเทียม','1 จาน',550],['ข้าว/จานเดียว','ข้าวผัดกุ้ง','1 จาน',590],['ข้าว/จานเดียว','ข้าวผัดอเมริกัน','1 จาน',790],
 ['ข้าว/จานเดียว','ข้าวผัดปู','1 จาน',570],['ข้าว/จานเดียว','ข้าวผัดพริกแกงหมู','1 จาน',560],['ข้าว/จานเดียว','ข้าวกะเพราไก่','1 จาน',550],
-['ข้าว/จานเดียว','ข้าวกะเพราหมูกรอบ','1 จาน',750],['ข้าว/จานเดียว','ข้าวหมูทอดกระเทียม + ไข่ดาว','1 จาน',720],['ข้าว/จานเดียว','ข้าวไก่ทอด','1 จาน',650],
+['ข้าว/จานเดียว','ข้าวกะเพราหมูกรอบ','1 จาน',650],['ข้าว/จานเดียว','ข้าวหมูทอดกระเทียม + ไข่ดาว','1 จาน',720],['ข้าว/จานเดียว','ข้าวไก่ทอด','1 จาน',650],
 ['ข้าว/จานเดียว','ข้าวหมกไก่','1 จาน',580],['ข้าว/จานเดียว','ข้าวหน้าไก่','1 จาน',500],['ข้าว/จานเดียว','ข้าวราดผัดพริกเผาหมู','1 จาน',560],
 ['ข้าว/จานเดียว','ข้าวราดผัดผักรวมหมู','1 จาน',480],['ข้าว/จานเดียว','ข้าวราดแกง 2 อย่าง','1 จาน',600],['ข้าว/จานเดียว','ข้าวผัดต้มยำ','1 จาน',600],
 ['ข้าว/จานเดียว','ข้าวผัดน้ำพริกลงเรือ','1 จาน',560],['ข้าว/จานเดียว','ข้าวหมูทอดราดข้าว (ข้าวหมูกรอบ)','1 จาน',650],['ข้าว/จานเดียว','ข้าวกล้อง + อกไก่ + ผักลวก','1 กล่อง',420],
-['เส้น','ก๋วยเตี๋ยวเรือหมู','1 ชามเล็ก',200],['เส้น','ก๋วยเตี๋ยวต้มยำหมู (น้ำ)','1 ชาม',380],['เส้น','ก๋วยเตี๋ยวแห้งหมู','1 ชาม',420],
+['เส้น','ก๋วยเตี๋ยวเรือหมู','1 ชามเล็ก',200],['เส้น','ก๋วยเตี๋ยวต้มยำหมู (น้ำ)','1 ชาม',380],['เส้น','ก๋วยเตี๋ยวแห้งหมู','1 ชาม',330],
 ['เส้น','ก๋วยเตี๋ยวไก่ตุ๋น','1 ชาม',320],['เส้น','ก๋วยเตี๋ยวลูกชิ้นปลา','1 ชาม',300],['เส้น','ก๋วยเตี๋ยวคั่วไก่','1 จาน',500],
-['เส้น','ผัดไทยใส่ไข่','1 จาน',590],['เส้น','ผัดขี้เมาเส้นใหญ่','1 จาน',650],['เส้น','สุกี้น้ำหมู','1 ชาม',300],
+['เส้น','ผัดไทยใส่ไข่','1 จาน',545],['เส้น','ผัดขี้เมาเส้นใหญ่','1 จาน',650],['เส้น','สุกี้น้ำหมู','1 ชาม',300],
 ['เส้น','สุกี้แห้งทะเล','1 จาน',420],['เส้น','เกาเหลาหมู','1 ชาม',200],['เส้น','บะหมี่แห้งหมูแดง','1 ชาม',420],
 ['เส้น','ขนมจีนแกงเขียวหวานไก่','1 จาน',480],['เส้น','ขนมจีนน้ำพริก','1 จาน',420],['เส้น','หมี่กรอบ','1 จาน',450],
 ['อาหารเหนือ','ขนมจีนน้ำเงี้ยว','1 ชาม',420],['อาหารเหนือ','แกงฮังเล','1 ถ้วย',450],['อาหารเหนือ','ไส้อั่ว','1 ขีด (100 ก.)',300],
@@ -1169,7 +1361,7 @@ F.push(
 ['เครื่องดื่ม','ไวน์แดง','1 แก้ว',125],['เครื่องดื่ม','สุรา/วิสกี้ + โซดา','1 แก้ว',100],
 ['สายกีฬา','กล้วย + เนยถั่ว','1 ชุด',250],['สายกีฬา','โปรตีนบาร์','1 แท่ง',200],['สายกีฬา','เครื่องดื่มโปรตีนพร้อมดื่ม','1 ขวด',150],
 ['สายกีฬา','ขนมปังโฮลวีต + ไข่ + อกไก่','1 ชุด',350],['สายกีฬา','อินทผลัม','3 ผล',70],['สายกีฬา','ลูกเกด','1 กำมือ (30 ก.)',90],
-['เครื่องปรุง/น้ำจิ้ม','น้ำมันพืช','1 ช้อนชา',45],['เครื่องปรุง/น้ำจิ้ม','น้ำตาลทราย','1 ช้อนชา',20],['เครื่องปรุง/น้ำจิ้ม','น้ำจิ้มไก่','1 ช้อนโต๊ะ',40],
+['เครื่องปรุง/น้ำจิ้ม','น้ำมันพืช','1 ช้อนชา',45],['เครื่องปรุง/น้ำจิ้ม','น้ำตาลทราย','1 ช้อนชา',16],['เครื่องปรุง/น้ำจิ้ม','น้ำจิ้มไก่','1 ช้อนโต๊ะ',40],
 ['เครื่องปรุง/น้ำจิ้ม','น้ำจิ้มสุกี้','1 ช้อนโต๊ะ',25],['เครื่องปรุง/น้ำจิ้ม','มายองเนส','1 ช้อนโต๊ะ',90],['เครื่องปรุง/น้ำจิ้ม','ซอสมะเขือเทศ','1 ช้อนโต๊ะ',20],
 ['เครื่องปรุง/น้ำจิ้ม','เนยถั่ว','1 ช้อนโต๊ะ',95],['เครื่องปรุง/น้ำจิ้ม','เนย','1 ช้อนชา',35],['เครื่องปรุง/น้ำจิ้ม','นมข้นหวาน','1 ช้อนโต๊ะ',60],
 ['เครื่องปรุง/น้ำจิ้ม','น้ำผึ้ง','1 ช้อนโต๊ะ',60],['เครื่องปรุง/น้ำจิ้ม','กะทิ','1 ช้อนโต๊ะ',30],['เครื่องปรุง/น้ำจิ้ม','น้ำสลัดครีม','1 ช้อนโต๊ะ',70]);
@@ -1227,11 +1419,11 @@ F.push(
 ['ขนมปัง/เบเกอรี่','โรตีกล้วยหอม','1 แผ่น',500],
 ['อาหารตามสั่ง','ข้าวผัดกะเพราทะเล','1 จาน',600],
 ['อาหารตามสั่ง','ข้าวกะเพราเนื้อ','1 จาน',620],
-['อาหารตามสั่ง','ข้าวกะเพราไก่ไข่ดาว','1 จาน',670],
+['อาหารตามสั่ง','ข้าวกะเพราไก่ไข่ดาว','1 จาน',630],
 ['อาหารตามสั่ง','ข้าวกะเพรากุ้ง','1 จาน',520],
 ['อาหารตามสั่ง','ข้าวพริกแกงไก่','1 จาน',540],
 ['อาหารตามสั่ง','ข้าวผัดพริกแกงหมูกรอบ','1 จาน',760],
-['อาหารตามสั่ง','ข้าวคะน้าหมูกรอบ','1 จาน',720],
+['อาหารตามสั่ง','ข้าวคะน้าหมูกรอบ','1 จาน',670],
 ['อาหารตามสั่ง','ข้าวคะน้าหมูชิ้น','1 จาน',520],
 ['อาหารตามสั่ง','ข้าวผัดผักบุ้งหมูกรอบ','1 จาน',700],
 ['อาหารตามสั่ง','ข้าวหมูทอดกระเทียมพริกไทย','1 จาน',600],
@@ -1894,7 +2086,7 @@ F.push(
 ['เครื่องดื่ม','เหล้าขาว','1 ช็อต',100]);
 const FCO=['อาหารเช้า','ขนมปัง/เบเกอรี่','อาหารตามสั่ง','ข้าว/จานเดียว','เส้น','กับข้าว/แกง','อีสาน/ย่าง','ปิ้งย่าง','อาหารเหนือ','อาหารใต้','ญี่ปุ่น/เกาหลี','ฝรั่ง/ฟาสต์ฟู้ด','อาหารนานาชาติ','ร้านสะดวกซื้อ','ไข่/โปรตีน','ผักและสลัด','ผลไม้','ขนมไทย','ของว่าง/ขนม','เครื่องดื่ม','สายกีฬา','เครื่องปรุง/น้ำจิ้ม'];
 const FC=['ทั้งหมด',...FCO.filter(c=>F.some(f=>f[0]===c)),...[...new Set(F.map(f=>f[0]))].filter(c=>!FCO.includes(c))];
-const MEALS=[['b','มื้อเช้า','#f0b429',.25],['l','มื้อกลางวัน','#e8492c',.35],['d','มื้อเย็น','#2a6f97',.30],['s','อาหารว่าง','#9a7bd0',.10]];
+const MEALS=[['b','มื้อเช้า','#f0b429',.20],['l','มื้อกลางวัน','#e8492c',.30],['d','มื้อเย็น','#2a6f97',.30],['s','อาหารว่าง','#9a7bd0',.20]];
 let meal=(h=>h>=4&&h<10?'b':h>=10&&h<15?'l':h>=16&&h<22?'d':'s')(new Date().getHours());
 const mname=k=>MEALS.find(m=>m[0]===k)[1];
 const MET=[['เดินสบายๆ',3.0],['เดินเร็ว',4.3],['วิ่งเหยาะ ~8 กม./ชม.',8.3],['วิ่ง ~10 กม./ชม.',9.8],['วิ่ง ~12 กม./ชม.',11.8],['วิ่งเทรล',9.0],
@@ -1934,14 +2126,19 @@ function renderRes(){const M=met(),g=G[st.g];
  if(g.prot&&M.adult)h+=`<div class="tile"><small>น้ำดื่มต่อวัน</small><div class="big">${(M.w*.03).toFixed(1)}–${(M.w*.035).toFixed(1)} <em>ลิตร</em></div><p class="hint">อากาศร้อนหรือเหงื่อออกมากดื่มเพิ่ม</p></div>
   <div class="tile"><small>โปรตีนต่อวัน (${g.name})</small><div class="big">${r(M.w*g.prot[0])}–${r(M.w*g.prot[1])} <em>กรัม</em></div><p class="hint">${g.prot[0]}–${g.prot[1]} ก./กก. · ไข่ 1 ฟอง ≈ 6–7 ก. ผู้ป่วยโรคไตทำตามแพทย์</p></div>`;
  if(g.carb&&M.adult)h+=`<div class="tile"><small>คาร์โบไฮเดรตวันซ้อม</small><div class="big">${r(M.w*5)}–${r(M.w*7)} <em>กรัม</em></div><p class="hint">5–7 ก./กก. สำหรับการซ้อมปานกลางถึงหนัก</p></div>`;
- $('res').innerHTML=h;renderDay()}
+ $('res').innerHTML=h;renderDay();if(typeof renderWeight==='function'&&$('wlist'))try{renderWeight()}catch(e){}}
 
 function renderMealPick(){$('mpick').innerHTML=MEALS.map(([k,n,c])=>`<button data-m="${k}" style="--mc:${c}" aria-pressed="${k===meal}">${n}</button>`).join('');$('cmeal').textContent=mname(meal)}
-function renderFoods(){$('fcat').innerHTML=FC.map(c=>`<button data-c="${c}" aria-pressed="${c===fcat}">${c}</button>`).join('');renderMealPick();
- const q=$('fq').value.trim();const L=F.map((f,i)=>[f,i]).filter(([f])=>(fcat==='ทั้งหมด'||f[0]===fcat)&&(!q||f[1].includes(q)||f[0].includes(q)));
- const cap=fcat==='ทั้งหมด'&&!q&&L.length>150,LV=cap?L.slice(0,150):L;
- $('fcount').textContent=cap?`แสดง 150 จาก ${F.length} เมนู · พิมพ์ค้นหาหรือเลือกหมวดเพื่อดูทั้งหมด · กด + เพื่อเพิ่มลง${mname(meal)}`:`${L.length} รายการ จากทั้งหมด ${F.length} เมนู · กด + เพื่อเพิ่มลง${mname(meal)}`;
- $('flist').innerHTML=LV.length?LV.map(([f,i])=>`<li><span>${f[1]}<small>${f[2]}${fcat==='ทั้งหมด'?' · '+f[0]:''}</small></span><span class="k">${f[3]} kcal</span><button class="ghost" data-f="${i}" aria-label="เพิ่ม ${f[1]} ลง${mname(meal)}">+</button></li>`).join(''):'<li class="empty">ไม่พบ ลองเพิ่มเองด้านล่างของบันทึก</li>'}
+let FAV=ld('bodycare.fav',[]),CUR=[];
+const fkey=f=>f[1]+'|'+f[2]+'|'+f[3];
+function recents(){const seen=new Set(),out=[];Object.keys(LOG).sort().reverse().forEach(d=>{(LOG[d]||[]).slice().reverse().forEach(x=>{const f=[x.u==='กำหนดเอง'?'กำหนดเอง':'ล่าสุด',x.n,x.u,x.k],k=fkey(f);if(!seen.has(k)&&out.length<40){seen.add(k);out.push(f)}})});return out}
+function renderFoods(){const cats=['ล่าสุด','โปรด',...FC];$('fcat').innerHTML=cats.map(c=>`<button data-c="${c}" aria-pressed="${c===fcat}">${c==='โปรด'?'★ โปรด':c==='ล่าสุด'?'🕘 ล่าสุด':c}${c==='โปรด'&&FAV.length?' '+FAV.length:''}</button>`).join('');renderMealPick();
+ const q=$('fq').value.trim();const base=fcat==='ล่าสุด'?recents():fcat==='โปรด'?FAV:F;
+ const L=base.filter(f=>(fcat==='ทั้งหมด'||fcat==='ล่าสุด'||fcat==='โปรด'||f[0]===fcat)&&(!q||f[1].includes(q)||f[0].includes(q)));
+ const cap=fcat==='ทั้งหมด'&&!q&&L.length>150;CUR=cap?L.slice(0,150):L;const favs=new Set(FAV.map(fkey));
+ $('fcount').textContent=cap?`แสดง 150 จาก ${F.length} เมนู · พิมพ์ค้นหาหรือเลือกหมวดเพื่อดูทั้งหมด · กด + เพื่อเพิ่มลง${mname(meal)}`:`${L.length} รายการ${fcat==='ล่าสุด'||fcat==='โปรด'?'':' จากทั้งหมด '+F.length+' เมนู'} · กด + เพื่อเพิ่มลง${mname(meal)} · กด ☆ เพื่อเก็บเป็นเมนูโปรด`;
+ const empty=fcat==='ล่าสุด'?'ยังไม่มีเมนูที่เคยบันทึก':fcat==='โปรด'?'ยังไม่มีเมนูโปรด กด ☆ ข้างเมนูที่กินบ่อยเพื่อเก็บไว้ที่นี่':'ไม่พบ ลองเพิ่มเองด้านล่างของบันทึก';
+ $('flist').innerHTML=CUR.length?CUR.map((f,i)=>{const on=favs.has(fkey(f));return `<li><span>${esc(f[1])}<small>${esc(f[2])}${fcat==='ทั้งหมด'||fcat==='โปรด'?' · '+esc(f[0]):''}</small></span><span class="k">${nf(f[3])} kcal</span><button class="ghost star${on?' on':''}" data-star="${i}" aria-pressed="${on}" aria-label="${on?'เอาออกจาก':'เพิ่มเป็น'}เมนูโปรด">${on?'★':'☆'}</button><button class="ghost" data-f="${i}" aria-label="เพิ่ม ${esc(f[1])} ลง${mname(meal)}">+</button></li>`}).join(''):`<li class="empty">${empty}</li>`}
 
 function dlabel(k){const [y,m,d]=k.split('-').map(Number),dt=new Date(y,m-1,d);const t=ymd(new Date());return (k===t?'วันนี้ · ':'')+dt.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})}
 function renderDay(){const items=LOG[vd]||[],ex=EXL[vd]||[];$('dlabel').textContent=dlabel(vd);items.forEach(x=>{if(!x.m)x.m='s'});
@@ -1965,7 +2162,8 @@ $('prof').addEventListener('submit',e=>e.preventDefault());
 $('fq').addEventListener('input',renderFoods);
 $('mpick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){meal=b.dataset.m;renderFoods()}});
 $('fcat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fcat=b.dataset.c;renderFoods()}});
-$('flist').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;const f=F[+b.dataset.f];addFood(f[1],f[2],f[3])});
+$('flist').addEventListener('click',e=>{const st2=e.target.closest('button[data-star]');if(st2){const f=CUR[+st2.dataset.star],k=fkey(f),i=FAV.findIndex(x=>fkey(x)===k);if(i>=0)FAV.splice(i,1);else FAV.unshift([f[0]==='ล่าสุด'?'เคยบันทึก':f[0],f[1],f[2],f[3]]);sv('bodycare.fav',FAV);renderFoods();return}
+ const b=e.target.closest('button[data-f]');if(!b)return;const f=CUR[+b.dataset.f];addFood(f[1],f[2],f[3]);if(fcat==='ล่าสุด')renderFoods()});
 $('log').addEventListener('click',e=>{const a=e.target.closest('button[data-add]');if(a){meal=a.dataset.add;renderFoods();$('fq').scrollIntoView({block:'center'});$('fq').focus({preventScroll:true});return}const b=e.target.closest('button[data-d]');if(!b)return;const L=LOG[vd],i=+b.dataset.d;L[i].q=Math.round((L[i].q+ +b.dataset.v)*2)/2;if(L[i].q<=0)L.splice(i,1);sv('bodycare.log',LOG);renderDay()});
 $('cadd').addEventListener('click',()=>{const n=$('cn').value.trim(),k=+$('ck').value;if(!n||!(k>=0&&k<=5000)){$('cn').focus();return}addFood(n,'กำหนดเอง',Math.round(k));$('cn').value='';$('ck').value=''});
 $('exa').addEventListener('change',exPreview);$('exm').addEventListener('input',exPreview);
@@ -2128,6 +2326,53 @@ $('mvol').addEventListener('input',()=>{const v=vol();if(M)M.out.gain.setTargetA
 $('mfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(mfileEl){mfileEl.pause();URL.revokeObjectURL(mfileEl.src)}
  mfileEl=new Audio(URL.createObjectURL(f));mfileEl.loop=true;MN.file='ไฟล์ '+f.name;msel='file';renderMusic();musStart()});
 
+/* ---------- บันทึกน้ำหนัก ---------- */
+let WT=ld('bodycare.weight',{}),WAT=ld('bodycare.water',{});
+function wEntries(){return Object.keys(WT).sort().map(d=>({d,w:+WT[d].w,wa:WT[d].wa?+WT[d].wa:0})).filter(x=>x.w>0)}
+function wChartSVG(E,h,band,small){if(E.length<1)return '';const t0=new Date(E[0].d).getTime(),t1=Math.max(new Date(E[E.length-1].d).getTime(),t0+864e5);
+ let lo=Math.min(...E.map(x=>x.w)),hi=Math.max(...E.map(x=>x.w));if(band&&!small){lo=Math.min(lo,band[0]);hi=Math.max(hi,band[1])}const pad=Math.max(1,(hi-lo)*.15);lo-=pad;hi+=pad;
+ const X=d=>(new Date(d).getTime()-t0)/(t1-t0)*580+10,Y=w=>h-8-(w-lo)/(hi-lo)*(h-16);
+ let g='';if(band&&!small)g+=`<rect x="0" y="${Y(band[1]).toFixed(1)}" width="600" height="${(Y(band[0])-Y(band[1])).toFixed(1)}" fill="rgba(34,180,90,.13)"/>`;
+ const pts=E.map(x=>X(x.d).toFixed(1)+','+Y(x.w).toFixed(1)).join(' ');
+ g+=`<polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+ if(!small)g+=E.map(x=>`<line x1="${X(x.d).toFixed(1)}" y1="${Y(x.w).toFixed(1)}" x2="${X(x.d).toFixed(1)}" y2="${Y(x.w).toFixed(1)}" stroke="var(--blue)" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
+ return `<svg viewBox="0 0 600 ${h}" preserveAspectRatio="none" class="${small?'wspark':''}" aria-label="กราฟน้ำหนัก">${g}</svg>`}
+function renderWeight(){const E=wEntries(),M=met();
+ $('wlist').innerHTML=E.length?E.slice(-8).reverse().map(x=>`<li><span>${dlabel(x.d).replace('วันนี้ · ','วันนี้ ')}<small>${x.wa?'รอบเอว '+x.wa+' ซม.':''}${M&&M.adult?(x.wa?' · ':'')+'BMI '+(x.w/(M.m*M.m)).toFixed(1):''}</small></span><span class="k">${x.w.toFixed(1)} กก.</span><button class="ghost" type="button" data-wd="${x.d}" aria-label="ลบ">×</button></li>`).join(''):'<li class="empty">ยังไม่มีบันทึก</li>';
+ if(!E.length){$('wsum').textContent='ยังไม่มีบันทึก กรอกน้ำหนักด้านซ้ายเพื่อเริ่มดูแนวโน้ม';$('wchart').innerHTML='';$('wlab').innerHTML='';return}
+ const last=E[E.length-1],first=E[0],band=M&&M.adult?[18.5*M.m*M.m,22.9*M.m*M.m]:null;
+ const d30=new Date();d30.setDate(d30.getDate()-30);const ref=[...E].reverse().find(x=>new Date(x.d)<=d30)||first,ch=last.w-ref.w;
+ $('wsum').innerHTML=`ล่าสุด <b>${last.w.toFixed(1)} กก.</b> · ${E.length>1?`เปลี่ยน ${ch>0?'+':''}${ch.toFixed(1)} กก. เทียบกับ ${dlabel(ref.d).replace('วันนี้ · ','')}`:'บันทึกอีกครั้งเพื่อดูการเปลี่ยนแปลง'}${band?` · แถบเขียว = น้ำหนักช่วง BMI ปกติ ${band[0].toFixed(1)}–${band[1].toFixed(1)} กก.`:''}`;
+ $('wchart').innerHTML=wChartSVG(E,200,band,false);
+ $('wlab').innerHTML=`<span>${dlabel(first.d).replace('วันนี้ · ','')}</span><span>${E.length} ครั้ง</span><span>${dlabel(last.d).replace('วันนี้ · ','')}</span>`}
+$('wdate').value=ymd(new Date());
+$('wform').addEventListener('submit',e=>{e.preventDefault();const d=$('wdate').value,w=+$('wkg').value,wa=+$('wwa').value||0;
+ if(!d||!(w>=15&&w<=250)){$('wmsg').textContent='กรอกน้ำหนัก 15–250 กก.';$('wkg').focus();return}
+ WT[d]={w:Math.round(w*10)/10};if(wa>=40&&wa<=200)WT[d].wa=wa;sv('bodycare.weight',WT);
+ const E=wEntries();if(E[E.length-1].d===d){$('wtp').value=WT[d].w;if(WT[d].wa)$('waist').value=WT[d].wa;readProf();renderRes()}
+ $('wkg').value='';$('wwa').value='';$('wmsg').textContent='บันทึกแล้ว ('+dlabel(d)+')';renderWeight()});
+$('wlist').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;delete WT[b.dataset.wd];sv('bodycare.weight',WT);renderWeight()});
+
+/* ---------- เตือนให้ลุกยืด ---------- */
+let RM=Object.assign({on:false,min:60,work:1,next:0},ld('bodycare.remind',{}));
+function rSave(){sv('bodycare.remind',RM)}
+function rSchedule(from){RM.next=(from||Date.now())+RM.min*60000;rSave();rStatus()}
+function inWork(t){const d=new Date(t),h=d.getHours()+d.getMinutes()/60;return h>=8&&h<18}
+function nextWorkStart(t){const d=new Date(t);if(d.getHours()>=18)d.setDate(d.getDate()+1);d.setHours(8,0,0,0);return d.getTime()}
+function rStatus(){$('ron').checked=RM.on;$('rmin').value=String(RM.min);$('rwork').value=String(RM.work);
+ $('rnext').textContent=RM.on?'เตือนครั้งถัดไปราว '+new Date(RM.next).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.':'ยังไม่ได้เปิดการเตือน';
+ const canN='Notification' in window&&window.top===window;$('rnotif').hidden=!(RM.on&&canN&&Notification.permission==='default')}
+function rFire(){$('rban').hidden=false;try{getAC();[0,350,700].forEach(d=>setTimeout(()=>beep(880,.25),d))}catch(e){}
+ try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('ถึงเวลาลุกยืดแล้ว',{body:'ลุกขึ้นยืดเหยียด 5 นาที แล้วค่อยทำงานต่อ',icon:'icon-192.png'})}catch(e){}}
+setInterval(()=>{if(!RM.on)return;const now=Date.now();if(now<RM.next)return;
+ if(RM.work&&!inWork(now)){RM.next=nextWorkStart(now)+RM.min*60000;rSave();rStatus();return}
+ rFire();rSchedule(now)},15000);
+['ron','rmin','rwork'].forEach(id=>$(id).addEventListener('change',()=>{RM.on=$('ron').checked;RM.min=+$('rmin').value;RM.work=+$('rwork').value;if(RM.on)rSchedule();else{rSave();rStatus()}}));
+$('rnotif').addEventListener('click',()=>{try{Notification.requestPermission().then(rStatus)}catch(e){}});
+$('rban').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const a=b.dataset.r;$('rban').hidden=true;
+ if(a==='snooze'){RM.next=Date.now()+10*60000;rSave();rStatus()}
+ if(a==='go'){if(run)pause();st.g='office';st.r=0;st.i=0;renderGroup();build();renderRoutine();goView('stretch');setTimeout(()=>{$('player').scrollIntoView({block:'start'});play()},60)}});
+
 /* ---------- หน้าหลัก ---------- */
 function ringSvg(p,col){p=Math.max(0,Math.min(1,p||0));const C=2*Math.PI*52;return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="light-dark(#e6edf7,#26324a)" stroke-width="12" style="stroke:var(--line)"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg>`}
 function card(id,icon,title,sub,go,body,cls){return `<article class="card ${cls||''}" id="${id}"><header><img src="assets/${icon}.webp" alt=""><h3>${title}${sub?`<small>${sub}</small>`:''}</h3>${go?`<button class="go" data-go="${go}" aria-label="เปิด${title}">›</button>`:''}</header>${body}</article>`}
@@ -2146,6 +2391,11 @@ function renderHome(){const M=met(),g=G[st.g],nick=($('nick').value||'').trim(),
   <div class="kv"><div><span><i class="dot" style="background:#22b45a"></i>BMR</span><b>${nf(M.bmr)} kcal</b></div><div><span><i class="dot" style="background:#9ad14b"></i>TDEE</span><b>${nf(M.tdee)} kcal</b></div><div><span>น้ำหนักควรอยู่</span><b>${(18.5*M.m*M.m).toFixed(0)}–${(22.9*M.m*M.m).toFixed(0)} กก.</b></div></div></div>
   <div class="mini3"><div><img src="assets/bottle.webp" alt="">น้ำ/วัน<b>${(M.w*.03).toFixed(1)}–${(M.w*.035).toFixed(1)} ล.</b></div><div><img src="assets/tape.webp" alt="">เอว/ส่วนสูง<b>${wr?wr.toFixed(2):'–'}</b></div><div><img src="assets/i-flame.webp" alt="">ชีพจรสูงสุด<b>${r(208-.7*M.a)}</b></div></div>`)}
  else h+=card('c1','i-heart','สุขภาพโดยรวม','','calc',`<p class="empty2">กรอกเพศ อายุ ส่วนสูง น้ำหนัก ที่เมนูคำนวณ เพื่อดู BMI, BMR และ TDEE</p><div class="cta"><button class="btn" data-go="calc">กรอกข้อมูลร่างกาย</button></div>`);
+ // น้ำหนัก
+ const WE=wEntries();
+ if(WE.length){const L=WE[WE.length-1],P0=WE.length>1?WE[WE.length-2]:null,band=M&&M.adult?[18.5*M.m*M.m,22.9*M.m*M.m]:null;
+  h+=card('c12','i-scale','แนวโน้มน้ำหนัก',WE.length+' ครั้งที่บันทึก','calc',`<div class="wrow"><div style="flex:1"><b>${L.w.toFixed(1)}</b> กก.<small>${P0?'ครั้งก่อน '+P0.w.toFixed(1)+' กก. ('+(L.w-P0.w>0?'+':'')+(L.w-P0.w).toFixed(1)+')':'บันทึกครั้งแรก'}${band?' · ช่วงปกติ '+band[0].toFixed(0)+'–'+band[1].toFixed(0)+' กก.':''}</small></div></div>${wChartSVG(WE.slice(-30),70,band,true)}<div class="cta"><button class="btn" data-go="calc" data-wt="1">บันทึกน้ำหนัก</button></div>`)}
+ else h+=card('c12','i-scale','แนวโน้มน้ำหนัก','','calc',`<p class="empty2">บันทึกน้ำหนักเป็นระยะ เพื่อดูกราฟแนวโน้มและ BMI ย้อนหลัง</p><div class="cta"><button class="btn" data-go="calc" data-wt="1">เริ่มบันทึกน้ำหนัก</button></div>`);
  // 2 ท่ายืด
  const R0=g.routines[st.r],dn=!!done[st.g+':'+today];
  h+=card('c2','i-run',R0.name,g.name,'stretch',`<div class="sw2"><ul class="rlist">${g.routines.map((x,i)=>`<li><button data-rt="${i}" class="${i===st.r?'on':''}"><i></i>${x.name}</button></li>`).join('')}</ul><div class="pic"><img src="assets/girl-lunge.webp" alt=""></div></div>
@@ -2163,6 +2413,10 @@ function renderHome(){const M=met(),g=G[st.g],nick=($('nick').value||'').trim(),
   <div class="kv"><div><span><i class="dot" style="background:#22b45a"></i>กินเข้า</span><b>${nf(inK)} kcal</b></div><div><span><i class="dot" style="background:#ff9f2e"></i>ออกกำลังกาย</span><b>${nf(exK)} kcal</b></div><div><span><i class="dot" style="background:#9fb0c8"></i>${use&&inK>use?'เกิน':'คงเหลือ'}</span><b>${use?nf(Math.abs(use-inK))+' kcal':'–'}</b></div></div></div>
   <div class="meals4">${MEALS.map(([k,n])=>`<div><img src="assets/${MI[k]}.webp" alt="">${n.replace('มื้อ','')}<b>${nf(mkk(k))}</b></div>`).join('')}</div>
   <div class="cta"><button class="btn" data-go="calc" data-food="1">＋ บันทึกอาหารและแคลอรี่</button></div>`);
+ // น้ำดื่ม
+ const wg=WAT[today]||0,tg=M&&M.adult?Math.ceil(M.w*30/250):8;
+ h+=card('c11','bottle','ดื่มน้ำวันนี้','แก้วละ 250 มล.','',`<div class="glasses" aria-hidden="true">${[...Array(Math.max(tg,wg))].map((_,i)=>`<i class="${i<wg?'on':''}"></i>`).join('')}</div>
+  <div class="wrow"><button class="ghost" data-w="-1" aria-label="ลดหนึ่งแก้ว" style="min-width:44px;min-height:44px;font-size:20px">−</button><div style="flex:1"><b>${wg}</b> / ${tg} แก้ว<small>${(wg*.25).toFixed(2)} จาก ${(tg*.25).toFixed(2)} ลิตร${wg>=tg?' · ครบเป้าแล้ว':''}</small></div><button class="btn" data-w="1">＋ 1 แก้ว</button></div>`);
  // 5 อาการปวด
  const PP=P[pk];
  h+=card('c5','i-plus','อาการปวดและการดูแล','','pain',`<div class="sw2"><div><b style="font:600 18px Kanit,sans-serif">${PP[0]}</b><p style="margin:4px 0 8px;font-size:14px;color:var(--muted)">${PP[1]}</p><p style="margin:0;font-size:14.5px">✓ ${PP[2][0]}</p></div><div class="pic" style="background:light-dark(#fff0ec,#3a1f1a)"><img src="assets/body-4.webp" alt=""></div></div><div class="cta"><button class="btn" data-go="pain">ดูวิธีดูแลทั้งหมด</button></div>`);
@@ -2193,7 +2447,7 @@ function renderHome(){const M=met(),g=G[st.g],nick=($('nick').value||'').trim(),
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input type="file" id="bkfile" accept=".json,application/json" style="font-size:14px;max-width:100%"><button class="btn" data-bk="go">ยืนยันนำเข้า (แทนที่ข้อมูลเดิม)</button></div></div>
   <p class="hint" id="bkmsg"></p>`,'wide2');
  $('hgrid').innerHTML=h}
-const BKEYS=['bodycare.v1','bodycare.profile','bodycare.log','bodycare.ex','bodycare.sleep','bodycare.g','bodycare.music'];
+const BKEYS=['bodycare.v1','bodycare.profile','bodycare.log','bodycare.ex','bodycare.sleep','bodycare.g','bodycare.music','bodycare.fav','bodycare.water','bodycare.weight','bodycare.remind'];
 function bkData(){const d={};BKEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)d[k]=v}catch(e){}});return JSON.stringify({app:'bodycare',version:1,saved:new Date().toISOString(),data:d})}
 function bkImport(txt){let o;try{o=JSON.parse(txt)}catch(e){return 'ข้อมูลไม่ถูกต้อง อ่านไม่ได้'}
  if(!o||o.app!=='bodycare'||typeof o.data!=='object')return 'ไม่ใช่ไฟล์สำรองของโปรแกรมนี้';
@@ -2209,10 +2463,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bk]'
  if(a==='im'){$('bkbox').hidden=false;$('bktext').value='';msg('วางข้อมูลที่คัดลอกไว้ หรือเลือกไฟล์สำรอง แล้วกดยืนยัน')}
  if(a==='go'){const f=$('bkfile').files&&$('bkfile').files[0];const t=f?await f.text():$('bktext').value.trim();if(!t){msg('ยังไม่มีข้อมูลให้นำเข้า');return}msg(bkImport(t))}});
 $('hsample').addEventListener('click',e=>{if(e.target.closest('[data-go]'))goView('calc')});
-$('hgrid').addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-rt],[data-start]');if(!t)return;
+$('hgrid').addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){const td=ymd(new Date());WAT[td]=Math.max(0,(WAT[td]||0)+(+w.dataset.w));sv('bodycare.water',WAT);renderHome();return}
+ const t=e.target.closest('[data-go],[data-rt],[data-start]');if(!t)return;
  if(t.dataset.rt!=null){if(run)pause();st.r=+t.dataset.rt;st.i=0;renderGroup();build();renderRoutine();renderHome();return}
  if(t.dataset.start){goView('stretch');setTimeout(()=>{$('player').scrollIntoView({block:'start'});if(!run)play()},40);return}
- const v=t.dataset.go;goView(v);if(t.dataset.food)setTimeout(()=>$('tools-food').scrollIntoView({block:'start'}),40)});
+ const v=t.dataset.go;goView(v);if(t.dataset.wt)setTimeout(()=>$('tools-weight').scrollIntoView({block:'start'}),40);if(t.dataset.food)setTimeout(()=>$('tools-food').scrollIntoView({block:'start'}),40)});
 
 /* ---------- เมนูแอป ---------- */
 const VIEWS={home:'หน้าหลัก',stretch:'ท่ายืดและจับเวลา',calc:'BMI · BMR · TDEE · แคลอรี่',sleep:'วิเคราะห์การนอนหลับ',pain:'แก้ปวดเบื้องต้น',food:'โภชนาการและการดูแลร่างกาย'};
@@ -2227,7 +2482,7 @@ $('mini').addEventListener('click',()=>{goView('stretch');setTimeout(()=>$('play
 function start(d){d=d||{};let g=d.g;if(!g){try{g=localStorage.getItem('bodycare.g')}catch(x){}}
  if(g&&G[g])st.g=g;const R=G[st.g].routines;st.r=(d.r|0)<R.length?(d.r|0):0;st.i=d.i|0;
  if(d.prof)prof=d.prof;writeProf();if(d.fq)$('fq').value=d.fq;
- build();renderGroup();renderRoutine();renderFoods();loadSleepDay();renderPain();renderMusic();route(location.hash.slice(1),true)}
+ build();renderGroup();renderRoutine();renderFoods();loadSleepDay();renderPain();renderMusic();renderWeight();rStatus();route(location.hash.slice(1),true)}
 const h=window.claude&&window.claude.hot;
 if(h&&h.snapshot)h.snapshot(()=>({g:st.g,r:st.r,i:st.i,prof,fq:$('fq').value}));
 if(h&&h.ready)h.ready(start);else start(h&&h.data||{});

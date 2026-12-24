@@ -1,6 +1,6 @@
 // โปรแกรมดูแลร่างกาย: เก็บไฟล์ไว้ในเครื่องเพื่อเปิดได้แม้ไม่มีอินเทอร์เน็ต
 // เมื่ออัปเดต index.html ให้เปลี่ยนเลขเวอร์ชันด้านล่าง เพื่อให้มือถือโหลดของใหม่
-const CACHE = 'bodycare-v7';
+const CACHE = 'bodycare-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png',
   './assets/badge.webp',
   './assets/bars.webp',
